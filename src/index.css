@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { margin:0; background:black; color:white; font-family:Arial,sans-serif }
+main,.overlay {position:fixed; inset:0; overflow:hidden}
+.overlay {pointer-events:none;background:linear-gradient(transparent 73%,#0008)}
+.chrome {transition:opacity .6s}
+header {padding:clamp(18px,3vw,46px)}
+.brand,.caption {font-family:'Cormorant Garamond Variable',serif}
+.brand {font-size:30px; font-weight:500; letter-spacing:-.04em}
+.actions,.dock {pointer-events:auto}
+.idle .chrome,.clean .chrome {opacity:0}
+.idle .actions,.idle .dock,.clean .actions,.clean .dock {pointer-events:none;visibility:hidden}
+.caption {position:absolute; bottom:66%; width:100%; padding:0 5%; text-align:center;
+ font-size:clamp(34px,6.7vmin,84px); line-height:1.05; letter-spacing:-.035em; font-weight:450;
+ text-shadow:0 2px 14px #000,0 0 26px #fff3; text-wrap:balance; overflow-wrap:anywhere}
+.caption.wide {bottom:69%}
+.caption.studio {bottom:72%}
+.caption.studio.wide {bottom:77%}
+.dock {position:absolute; left:50%; transform:translateX(-50%); bottom:max(5%,env(safe-area-inset-bottom))}
+.glass,.actions button {background:rgba(15,10,13,.66);backdrop-filter:blur(20px);border:1px solid #ffffff30; box-shadow:0 6px 30px #0004}
+nav {border-radius:40px;padding:7px;gap:3px;white-space:nowrap}
+button {display:flex;align-items:center;justify-content:center;gap:9px; min-width:42px;height:42px;
+ font-size:14px;border-radius:30px;transition:background .2s,transform .2s}
+button:hover,button[aria-expanded=true],button[aria-pressed=true] {background:#ffffff19}
+button:active {transform:scale(.96)}
+button svg.lucide {width:19px;height:19px;stroke-width:1.6}
+button svg.lucide-chevron-up {width:15px}
+nav button:nth-of-type(-n+2) {padding:0 13px}
+nav i {width:1px;height:20px;background:#fff3;margin:0 4px}
+section {position:absolute; bottom:calc(100% + 12px);padding:8px; border-radius:22px;width:100%}
+section button {width:100%;justify-content:flex-start;padding:0 15px}
+.sample {width:12px;height:12px;border-radius:50%;background:#ffefce}
+.lily {background:#ff3881}.sunflower {background:#ffbd24}.gerbera {background:#fafafa}
+.bouquet {background:conic-gradient(#fff,#ff3881,#ffbd24,#fff)}
+form {padding:0 10px 10px}
+form button {width:auto;padding:0;justify-content:center}
+input {width:100%;border-radius:10px;border:1px solid #fff4;background:#0005;padding:10px}
+@media(max-width:560px) {
+ nav button span {display:none}
+ nav button:nth-of-type(2) {padding:0}
+ nav {gap:0;padding:4px}
+ nav i {margin:0 1px}
+ .brand {font-size:25px}
+ .brand svg {width:28px}
+ .caption {font-size:9.1vw}
+}
+@media(max-height:500px) {
+ header {padding:8px 16px}
+ .dock {bottom:2%}
+ .caption {font-size:7vh}
+ section {max-height:62vh;overflow:auto}
+}

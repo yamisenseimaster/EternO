@@ -1,0 +1,25 @@
+{
+  "name": "floralia", "private": true, "version": "1.0.0", "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview", "test": "node --test" },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "5.2.6",
+    "@react-three/drei": "9.122.0",
+    "@react-three/fiber": "8.18.0",
+    "@react-three/postprocessing": "2.19.1",
+    "framer-motion": "11.18.2",
+    "lucide-react": "0.468.0",
+    "postprocessing": "6.37.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "simplex-noise": "4.0.3",
+    "three": "0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.172.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "autoprefixer": "10.4.21",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.17",
+    "vite": "6.4.1"
+  }
+}
