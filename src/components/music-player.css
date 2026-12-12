@@ -1,0 +1,57 @@
+.turntable {
+  --paper:#ffe8d8;
+  --petal:#f1b6bb;
+  pointer-events:auto; position:fixed; inset:0; margin:auto;
+  width:min(660px,calc(100vw - 32px)); padding:clamp(20px,4vw,36px);
+  max-height:90dvh; overflow:auto; color:var(--paper); color-scheme:dark;
+  border:1px solid #f2c8bf55; border-radius:24px;
+  background:radial-gradient(ellipse at 10% 0%,#8b394d63,transparent 64%),linear-gradient(125deg,#351b25ed,#241820df);
+  backdrop-filter:blur(18px); box-shadow:inset 0 1px #ffe2ce22,0 20px 80px #12050b87;
+}
+.turntable[open] {animation:player-in .26s ease-out}
+@keyframes player-in {from{opacity:0;transform:translateY(6px)}}
+.turntable::backdrop {background:#180a104d;backdrop-filter:blur(4px)}
+.overlay:has(.turntable[open]) :is(.caption,.dock,header,.music-launch){visibility:hidden}
+.player-heading,.player-heading span,.library-head,.player-times,.player-body {display:flex;align-items:center;justify-content:space-between}
+.player-heading {min-height:38px}
+.player-heading span,.player-info h2,.library-head h3,.record-sleeve span {font-family:'Cormorant Garamond Variable',Georgia,serif}
+.player-heading span {gap:9px;font-size:28px;letter-spacing:-.045em}
+.player-heading svg {color:var(--petal);stroke-width:1.35}
+.player-body {gap:7%;padding:28px 0 30px}
+.record-art {position:relative;flex:0 0 49%;aspect-ratio:1.37;isolation:isolate}
+.record-sleeve,.track-cover {background:#e9dbbc url('../assets/floralia-rose.jpg') center/cover}
+.record-sleeve {position:absolute;inset:0 auto 0 1%;width:73%;transform:rotate(-5deg);box-shadow:1px 4px 10px #10070a55,inset 0 0 0 1px #dbbe9c;border-radius:2px}
+.record-sleeve span {position:absolute;bottom:4%;left:6%;color:#5f2c34;font-style:italic;font-size:clamp(16px,2.4vw,24px)}
+.vinyl {position:absolute;right:0;top:3%;height:94%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 2px,#fff1 2.3px 2.8px),conic-gradient(#110c0e,#56434c,#100e10,#35272d,#120a0c,#69515a,#110c0e);box-shadow:0 4px 8px #16080c66;animation:record-turn 14s linear infinite paused}
+.vinyl.spinning {animation-play-state:running}
+.vinyl i {position:absolute;inset:33%;border-radius:50%;background:#af6872;border:2px solid #df969f}
+.vinyl:after {content:'';position:absolute;inset:48%;border-radius:50%;background:#1a1215}
+@keyframes record-turn {to{transform:rotate(1turn)}}
+.player-info {flex:1;min-width:0}
+.player-info h2 {font-size:clamp(34px,5vw,54px);font-weight:500;letter-spacing:-.045em;line-height:.98;overflow-wrap:anywhere}
+.player-info p {color:#e7c9c9;margin-top:8px;font-size:14px}
+.player-info input[type=range] {width:100%;height:22px;appearance:none;border:0;padding:0;margin-top:12px;background:transparent;cursor:pointer}
+.player-info input::-webkit-slider-runnable-track {height:3px;border-radius:3px;background:linear-gradient(to right,var(--petal) var(--progress),#ffffff36 var(--progress))}
+.player-info input::-webkit-slider-thumb {appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;background:#ffd4cf}
+.player-info input::-moz-range-track {height:3px;background:#ffffff36}
+.player-info input::-moz-range-progress {background:var(--petal)}
+.player-times {font-size:11px;font-variant-numeric:tabular-nums;color:#dabfc2}
+.turntable .transport {background:var(--paper);color:#461b28;padding:0 18px;height:40px;margin-top:14px;font-weight:600}
+.transport svg {fill:currentColor}
+.love-divider {display:flex;align-items:center;gap:10px;color:#dfa4a5}
+.love-divider:before,.love-divider:after {content:'';flex:1;height:1px;background:#fbd1c232}
+.library-head {margin:10px 0 6px}
+.library-head h3 {font-size:24px}
+.library-head button {color:#f1c4c9;font-size:13px;padding:0 8px}
+.track-list {max-height:24vh;overflow:auto}
+.track-list button {width:100%;height:auto;min-height:58px;justify-content:flex-start;text-align:left;padding:7px 12px;gap:12px;border:1px solid transparent;border-radius:12px}
+.track-list button[aria-current] {background:#e997a617;border-color:#e7a9aa38}
+.track-cover {width:37px;aspect-ratio:1;border-radius:5px;flex-shrink:0}
+.track-list span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-list small {display:block;font-size:12px;color:#dbbfc2}
+.track-list svg {color:var(--petal)}
+.music-launch {position:absolute;right:clamp(18px,3vw,46px);top:clamp(18px,3vw,46px);pointer-events:auto;background:#391c29bb;border:1px solid #facbd15c;z-index:2}
+.turntable :focus-visible {outline:2px solid #ffd4c4;outline-offset:2px}
+@media(hover:hover){.turntable .transport:hover{background:white}.track-list button:hover{background:#f8c4cb24}}
+@media(max-width:500px){.player-body{flex-direction:column;gap:20px;padding:14px 0 18px}.record-art{width:min(66%,210px);flex:auto}.player-info{width:100%;text-align:center}.player-info .transport{margin:9px auto 0}.player-info h2{font-size:38px}.player-info input[type=range]{margin-top:6px}.player-heading span{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.vinyl,.turntable[open]{animation:none}}

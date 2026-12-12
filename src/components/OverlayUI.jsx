@@ -1,9 +1,8 @@
 import React, {useEffect,useRef,useState} from 'react'
 import {AnimatePresence,motion} from 'framer-motion'
-import {Music2, Pause} from 'lucide-react'
+import MusicPlayer from './MusicPlayer'
 import SpringLyrics from './SpringLyrics'
-import springAudio from '../assets/spring-snow.mp3'
-import {Check, ChevronUp, EyeOff, Focus, Maximize, Minimize, Orbit, PencilLine, RotateCcw, Scan, Sprout, X} from 'lucide-react'
+import {Check, ChevronUp, Orbit, PencilLine, RotateCcw, Sprout, X} from 'lucide-react'
 
 const names={tulip:'Tulipán blanco',lily:'Lirio oriental',sunflower:'Girasol dorado',gerbera:'Gerbera blanca',bouquet:'Ramo mixto'}
 function Tulip(){
@@ -16,20 +15,9 @@ function Button({label,children,...props}){
 }
 export default function OverlayUI({type,setType,studio,setStudio,message,setMessage,replay,restart,overview,setOverview}){
   const [panel,open]=useState('')
-  const [hidden,hide]=useState(false)
   const [idle,setIdle]=useState(false)
-  const [full,setFull]=useState(false)
   const bar=useRef()
-  const player=useRef()
-  const [playing,setPlaying]=useState(false)
-  const [songTime,setSongTime]=useState(0)
-  const [audioError,setAudioError]=useState(false)
-  async function toggleSong(){
-    const audio=player.current
-    if(!audio.paused){audio.pause();return}
-    setAudioError(false)
-    try {await audio.play()} catch {setAudioError(true)}
-  }
+  const [songTime,setSongTime]=useState(null)
   useEffect(()=>{
     let timeout
     function wake(){
@@ -40,55 +28,34 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
     function close(e){
       wake()
       if(!bar.current?.contains(e.target)) open('')
-      if(hidden) hide(false)
     }
     function key(e){
       wake()
-      if(e.key==='Escape'){open('');hide(false)}
+      if(e.key==='Escape')open('')
     }
-    const resize=()=>setFull(Boolean(document.fullscreenElement))
     wake()
     window.addEventListener('pointermove',wake)
     window.addEventListener('pointerdown',close)
     window.addEventListener('keydown',key)
-    document.addEventListener('fullscreenchange',resize)
     return ()=>{
       clearTimeout(timeout)
       window.removeEventListener('pointermove',wake)
       window.removeEventListener('pointerdown',close)
       window.removeEventListener('keydown',key)
-      document.removeEventListener('fullscreenchange',resize)
     }
-  },[panel,hidden])
+  },[panel])
   const toggle=name=>open(panel===name?'':name)
-  return <div className={'overlay '+(idle?'idle ':'')+(hidden?'clean':'')}>
-    <audio ref={player} src={springAudio} preload="metadata"
-      onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
-      onTimeUpdate={e=>setSongTime(e.currentTarget.currentTime)}
-      onEnded={()=>{setPlaying(false);setSongTime(0)}}
-      onError={()=>{setAudioError(true);setPlaying(false)}}/>
+  return <div className={'overlay '+(idle?'idle':'')}>
+    <MusicPlayer onCaption={setSongTime} onEnter={restart}/>
     <header className="chrome absolute inset-x-0 top-0 flex items-center justify-between">
       <div className="brand flex items-center gap-2">
         <svg width="34" height="34" viewBox="-18 -18 36 36" fill="none" stroke="currentColor">
           {Array.from({length:9},(_,i)=><ellipse key={i} cy="-8" ry="8" rx="3.8" transform={'rotate('+i*40+')'}/>)}
         </svg>Floralia
       </div>
-      <div className="actions flex gap-2">
-        <Button label={playing?'Pausar canción':'Reproducir Spring Snow'} onClick={toggleSong}>
-          {playing?<Pause/>:<Music2/>}
-        </Button>
-        <Button label={overview?'Volver a la flor':'Ver todo'} aria-pressed={overview}
-          onClick={()=>setOverview(!overview)}>{overview?<Focus/>:<Scan/>}</Button>
-        <Button label="Ocultar controles · tocá para volver" onClick={()=>hide(true)}><EyeOff/></Button>
-        {document.fullscreenEnabled && <Button label={full?'Salir de pantalla completa':'Pantalla completa'}
-          onClick={()=>full?document.exitFullscreen():document.documentElement.requestFullscreen()}>
-          {full?<Minimize/>:<Maximize/>}
-        </Button>}
-      </div>
     </header>
     <div className={'caption '+(studio?'studio ':'')+(type==='tulip'?'':'wide')+(overview?' overview':'')}>
-      {audioError && <small role="alert">No se pudo reproducir la canción.</small>}
-      <div hidden={playing}>
+      <div hidden={songTime!==null}>
       <motion.h1 key={type+replay}
         initial={{opacity:0,filter:'blur(10px)',y:12}}
         animate={{opacity:1,filter:'blur(0px)',y:0}}
@@ -97,7 +64,7 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
         {message}
       </motion.h1>
       </div>
-      {playing && <SpringLyrics time={songTime}/>}
+      {songTime!==null && <SpringLyrics time={songTime}/>}
     </div>
     <div ref={bar} className="chrome dock">
       <AnimatePresence>
