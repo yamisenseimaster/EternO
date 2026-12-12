@@ -10,10 +10,15 @@ export default function App(){
   const [studio,setStudio]=useState(false)
   const [message,setMessage]=useState('This is how I see you')
   const [replay,setReplay]=useState(0)
-  const scene={type,studio,replay}
+  const [overview,setOverview]=useState(false)
+  const scene={type,studio,replay,overview}
+  function switchStudio(value){
+    setOverview(false)
+    setStudio(value)
+  }
   return <main>
     <FloralScene {...scene}/>
-    <OverlayUI {...scene} {...{setType,setStudio,message,setMessage}} restart={()=>setReplay(n=>n+1)}/>
+    <OverlayUI {...scene} {...{setType,setOverview,message,setMessage}} setStudio={switchStudio} restart={()=>setReplay(n=>n+1)}/>
   </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)

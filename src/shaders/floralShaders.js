@@ -48,7 +48,11 @@ void main() {
   gl_Position = projectionMatrix*view;
   if(visible<.001) gl_Position = vec4(2.,2.,2.,1.);
   float distanceToEye = max(.01,-view.z);
-  float fog = exp(-.035*.035*distanceToEye*distanceToEye);
+  // Keep distant rows hazy while allowing the entire garden to stay
+  // legible when the camera pulls back beyond the planting.
+  float orbitDistance = distance(cameraPosition,vec3(0.,1.2,0.));
+  float fogDepth = max(0.,distanceToEye-max(0.,orbitDistance-6.58));
+  float fog = exp(-.035*.035*fogDepth*fogDepth);
   vLight = pigment*strength*fog*(1.+dust*1.6);
   vAlpha = visible;
   vUv = uv;

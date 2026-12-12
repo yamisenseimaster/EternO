@@ -1,6 +1,9 @@
 import React, {useEffect,useRef,useState} from 'react'
 import {AnimatePresence,motion} from 'framer-motion'
-import {Check, ChevronUp, EyeOff, Maximize, Minimize, Orbit, PencilLine, RotateCcw, Sprout, X} from 'lucide-react'
+import {Music2, Pause} from 'lucide-react'
+import SpringLyrics from './SpringLyrics'
+import springAudio from '../assets/spring-snow.mp3'
+import {Check, ChevronUp, EyeOff, Focus, Maximize, Minimize, Orbit, PencilLine, RotateCcw, Scan, Sprout, X} from 'lucide-react'
 
 const names={tulip:'Tulipán blanco',lily:'Lirio oriental',sunflower:'Girasol dorado',gerbera:'Gerbera blanca',bouquet:'Ramo mixto'}
 function Tulip(){
@@ -11,12 +14,22 @@ function Tulip(){
 function Button({label,children,...props}){
   return <button aria-label={label} title={label} {...props}>{children}</button>
 }
-export default function OverlayUI({type,setType,studio,setStudio,message,setMessage,replay,restart}){
+export default function OverlayUI({type,setType,studio,setStudio,message,setMessage,replay,restart,overview,setOverview}){
   const [panel,open]=useState('')
   const [hidden,hide]=useState(false)
   const [idle,setIdle]=useState(false)
   const [full,setFull]=useState(false)
   const bar=useRef()
+  const player=useRef()
+  const [playing,setPlaying]=useState(false)
+  const [songTime,setSongTime]=useState(0)
+  const [audioError,setAudioError]=useState(false)
+  async function toggleSong(){
+    const audio=player.current
+    if(!audio.paused){audio.pause();return}
+    setAudioError(false)
+    try {await audio.play()} catch {setAudioError(true)}
+  }
   useEffect(()=>{
     let timeout
     function wake(){
@@ -49,6 +62,11 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
   },[panel,hidden])
   const toggle=name=>open(panel===name?'':name)
   return <div className={'overlay '+(idle?'idle ':'')+(hidden?'clean':'')}>
+    <audio ref={player} src={springAudio} preload="metadata"
+      onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+      onTimeUpdate={e=>setSongTime(e.currentTarget.currentTime)}
+      onEnded={()=>{setPlaying(false);setSongTime(0)}}
+      onError={()=>{setAudioError(true);setPlaying(false)}}/>
     <header className="chrome absolute inset-x-0 top-0 flex items-center justify-between">
       <div className="brand flex items-center gap-2">
         <svg width="34" height="34" viewBox="-18 -18 36 36" fill="none" stroke="currentColor">
@@ -56,6 +74,11 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
         </svg>Floralia
       </div>
       <div className="actions flex gap-2">
+        <Button label={playing?'Pausar canción':'Reproducir Spring Snow'} onClick={toggleSong}>
+          {playing?<Pause/>:<Music2/>}
+        </Button>
+        <Button label={overview?'Volver a la flor':'Ver todo'} aria-pressed={overview}
+          onClick={()=>setOverview(!overview)}>{overview?<Focus/>:<Scan/>}</Button>
         <Button label="Ocultar controles · tocá para volver" onClick={()=>hide(true)}><EyeOff/></Button>
         {document.fullscreenEnabled && <Button label={full?'Salir de pantalla completa':'Pantalla completa'}
           onClick={()=>full?document.exitFullscreen():document.documentElement.requestFullscreen()}>
@@ -63,7 +86,9 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
         </Button>}
       </div>
     </header>
-    <div className={'caption '+(studio?'studio ':'')+(type==='tulip'?'':'wide')}>
+    <div className={'caption '+(studio?'studio ':'')+(type==='tulip'?'':'wide')+(overview?' overview':'')}>
+      {audioError && <small role="alert">No se pudo reproducir la canción.</small>}
+      <div hidden={playing}>
       <motion.h1 key={type+replay}
         initial={{opacity:0,filter:'blur(10px)',y:12}}
         animate={{opacity:1,filter:'blur(0px)',y:0}}
@@ -71,6 +96,8 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
         style={{fontSize:message.length>42?'clamp(21px,3.6vmin,38px)':undefined}}>
         {message}
       </motion.h1>
+      </div>
+      {playing && <SpringLyrics time={songTime}/>}
     </div>
     <div ref={bar} className="chrome dock">
       <AnimatePresence>

@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { Bloom, DepthOfField, EffectComposer } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { generateFlower, randomSource } from '../math/flowerGenerators'
 import { floralMaterial } from '../shaders/floralShaders'
+import MoonSky from './MoonSky'
 
 function fieldLayout() {
   const rand = randomSource(913)
@@ -73,20 +74,78 @@ const bouquet = [
   ['lily',-.17,.84,.36],['tulip',.29,.96,.29]
 ]
 const focus = [0,1.2,0]
-function Composition({type,studio,replay}) {
-  const hero = useRef()
-  const progress = useRef(0)
+const orbitTarget = new THREE.Vector3(...focus)
+const initialDirection = new THREE.Vector3(0,1,6.5).normalize()
+const overviewDirection = new THREE.Vector3(0,.8,1).normalize()
+
+// Radius about the orbit target, including the petals of the outermost plant.
+const fieldInstances = fieldLayout().placement
+const plantingBounds = new THREE.Box3()
+let fieldRadius = 0
+for (let i=0; i<fieldInstances.count; i++) {
+  const root = new THREE.Vector3().fromBufferAttribute(fieldInstances,i)
+  const margin = fieldInstances.getW(i)
+  plantingBounds.expandByPoint(root.clone().add(new THREE.Vector3(-margin,0,-margin)))
+  plantingBounds.expandByPoint(root.clone().add(new THREE.Vector3(margin,2*margin,margin)))
+  fieldRadius = Math.max(fieldRadius,root.distanceTo(orbitTarget)+2*fieldInstances.getW(i))
+}
+const plantingCenter = plantingBounds.getCenter(new THREE.Vector3())
+const screenUp = new THREE.Vector3().crossVectors(overviewDirection,new THREE.Vector3(1,0,0))
+
+function fieldFramingDistance(vertical,horizontal) {
+  let distance = 0
+  for (let i=0; i<fieldInstances.count; i++) {
+    const offset = new THREE.Vector3().fromBufferAttribute(fieldInstances,i).sub(plantingCenter)
+    const margin = fieldInstances.getW(i)*2
+    const verticalFit = (Math.abs(offset.dot(screenUp))+margin)/Math.tan(vertical)
+    const horizontalFit = (Math.abs(offset.x)+margin)/Math.tan(horizontal)
+    distance = Math.max(distance,offset.dot(overviewDirection)+Math.max(verticalFit,horizontalFit))
+  }
+  return distance*1.12
+}
+
+function CameraNavigation({studio,overview,aspect}) {
   const controls = useRef()
+  const camera = useThree(state=>state.camera)
+  const vertical = THREE.MathUtils.degToRad(camera.fov*.5)
+  const horizontal = Math.atan(Math.tan(vertical)*aspect)
+  const fitDistance = (studio ? 1.9 : fieldRadius)*1.06/Math.sin(Math.min(vertical,horizontal))
+  const overviewDistance = useMemo(()=>studio ? fitDistance : fieldFramingDistance(vertical,horizontal),
+    [studio,fitDistance,vertical,horizontal])
+  const presetDistance = overview ? overviewDistance : studio ? 4.65 : 6.58
+
+  useLayoutEffect(()=>{
+    const orbit = controls.current
+    orbit.enableDamping = false
+    orbit.update()
+    orbit.enableDamping = true
+    orbit.target.copy(overview && !studio ? plantingCenter : orbitTarget)
+    camera.position.copy(overview ? overviewDirection : initialDirection)
+      .multiplyScalar(presetDistance).add(orbit.target)
+    orbit.update()
+  },[camera,studio,overview,presetDistance])
+
+  return <OrbitControls ref={controls} target={focus} enablePan={false} enableZoom
+    minDistance={1.4} maxDistance={Math.max(9,fitDistance*1.12)}
+    minPolarAngle={.07} maxPolarAngle={1.55}
+    enableDamping dampingFactor={.09} rotateSpeed={.65} zoomSpeed={1.15}/>
+}
+
+function Composition({type,studio,replay,overview}) {
+  const hero = useRef()
+  const depthOfField = useRef()
+  const progress = useRef(0)
   const aspect = useThree(s=>s.size.width/s.size.height)
   useEffect(()=>{progress.current=0},[type,replay])
-  useFrame(({clock,camera},dt)=>{
+  useFrame(({camera},dt)=>{
     progress.current=Math.min(1,progress.current+dt/1.8)
     if(studio) hero.current.rotation.y+=dt*.24
     else hero.current.rotation.y=0
-    const dist = (studio?4.65:6.58)*(1+.005*Math.sin(clock.elapsedTime*.64))
-    controls.current.minDistance=controls.current.maxDistance=dist
-    camera.position.sub(controls.current.target).setLength(dist).add(controls.current.target)
-    controls.current.update()
+    if(depthOfField.current) {
+      const distance = camera.position.distanceTo(orbitTarget)
+      const wideView = THREE.MathUtils.smoothstep(distance,8,22)
+      depthOfField.current.bokehScale = (studio ? .4 : 5.5)*(1-wideView)
+    }
   },-2)
   // Leave room for the outermost petals throughout a full turn.
   const scale = type==='bouquet'
@@ -95,10 +154,7 @@ function Composition({type,studio,replay}) {
   return <>
     <color attach="background" args={['#000000']}/>
     <fogExp2 attach="fog" args={['#000000',.035]}/>
-    <OrbitControls ref={controls} target={focus} enablePan={false} enableZoom={false}
-      enableDamping dampingFactor={.075} rotateSpeed={.38}
-      minAzimuthAngle={studio?-Infinity:-.22} maxAzimuthAngle={studio?Infinity:.22}
-      minPolarAngle={1.26} maxPolarAngle={1.52}/>
+    <CameraNavigation studio={studio} overview={overview} aspect={aspect}/>
     {!studio && <Flower type="tulip" field/>}
     <group ref={hero} scale={scale} position={[0,1.2*(1-scale),0]}>
       {type==='bouquet' ? bouquet.map(([kind,angle,size,z],i)=>
@@ -107,14 +163,15 @@ function Composition({type,studio,replay}) {
         : <Flower type={type} progress={progress}/>}
     </group>
     <EffectComposer multisampling={0}>
-      <DepthOfField target={focus} focalLength={.055} bokehScale={studio?.4:5.5} height={480}/>
+      <DepthOfField ref={depthOfField} target={focus} focalLength={2.5/1200} bokehScale={studio?.4:5.5} height={480}/>
+      {!studio && <MoonSky/>}
       <Bloom intensity={1.4} luminanceThreshold={.65} mipmapBlur/>
     </EffectComposer>
   </>
 }
 export default function FloralScene(props) {
   return <Canvas dpr={[1,1.6]} gl={{antialias:false,alpha:false,toneMapping:THREE.NoToneMapping}}
-    camera={{position:[0,2.2,6.5],fov:42,near:.3,far:45}}>
+    camera={{position:[0,2.2,6.5],fov:42,near:.15,far:1200}}>
     <Composition {...props}/>
   </Canvas>
 }
