@@ -73,7 +73,10 @@ export default function MusicPlayer({onCaption,onEnter,children}){
       onPause={()=>{setPlaying(false);onCaption(null)}} onEnded={()=>{setPlaying(false);onCaption(null)}}/>
     {entered && <motion.button className="music-launch" aria-label="Abrir reproductor"
       whileTap={reduce?undefined:{scale:.96}} onClick={()=>dialog.current.showModal()}>
-      <Disc3 aria-hidden="true"/><span>{playing?track.title:'Música'}</span></motion.button>}
+      <motion.i className="mini-record" aria-hidden="true"
+        initial={false} animate={{rotate:playing && !reduce?360:0}}
+        transition={playing && !reduce?{duration:8,repeat:Infinity,ease:'linear'}:{duration:0}}/>
+      <span>{playing?track.title:'Música'}</span></motion.button>}
     <dialog className="turntable" ref={dialog} aria-labelledby="player-title" onClose={()=>{if(!entered){setEntered(true);onEnter()}}}>
       <div className="player-heading"><span><Disc3 aria-hidden="true"/> Cancionero</span>
         <button aria-label="Volver al campo" onClick={()=>dialog.current.close()}><X size={18}/></button>

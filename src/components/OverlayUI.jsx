@@ -7,26 +7,26 @@ import PoetaLyrics from './PoetaLyrics'
 import ClipLyrics from './ClipLyrics'
 
 const phrases = [
-  'De todo este jardín, te elegiría a vos.',
-  'Te amo hasta en los días en que me faltan las palabras.',
-  'Me gusta quién soy cuando estoy con vos.',
-  'Conozco tu risa y aun así siempre me sorprende.',
-  'Si pudiera guardarme un instante, sería tu abrazo.',
-  'Qué suerte la mía, coincidir con vos.',
-  'Te pienso hasta cuando vengo a contarte una pavada.',
-  'Me alcanza con verte para que el día cambie.',
-  'Quiero aprenderme todas tus formas de sonreír.',
-  'A tu lado, hasta el silencio me hace bien.',
-  'Te amo en los días de fiesta y en los martes de lluvia.',
-  'Siempre me queda un beso más para vos.',
-  'Hay canciones que empiezan y ya tienen tu nombre.',
-  'Mi lugar favorito es cerquita tuyo.',
-  'Haría este jardín mil veces por verte sonreír.',
-  'Me enamora la forma en que mirás el mundo.',
-  'Todavía me dan ganas de conquistarte.',
-  'Si me das la mano, vamos despacio.',
-  'Lo más lindo de volver es encontrarte.',
-  'Mañana te voy a elegir otra vez.'
+  'En un jardín lleno de millones de flores iguales, vos sos esa única luz blanca que ilumina toda mi oscuridad.',
+  'Antes de conocerte todo era silencio y sombras; llegaste vos y le diste color y brillo a mi universo.',
+  'Entre millones de personas en este mundo, mis ojos siempre van a encontrarte primero porque brillás distinto a todo.',
+  'Sos esa flor única que florece incluso en la noche más fría, recordándome que el amor verdadero sí existe.',
+  'No importa qué tan oscura se ponga la noche, mientras tenga tu luz nunca voy a volver a sentirme perdido.',
+  'Sos diferente a todo lo que conocí; tan pura y tan brillante que hacés que cada día a tu lado parezca magia.',
+  'Incluso si renaciera mil veces en distintos mundos, seguiría buscando tu luz entre la multitud para volverte a elegir.',
+  'Para el mundo tal vez seas una persona más, pero para mí sos esa flor irrepetible que le da sentido a toda mi vida.',
+  'Cuando estoy con vos siento que hasta las estrellas bajan a iluminarnos; sos el milagro más lindo de mi historia.',
+  'Tu sonrisa es el único destello que necesito para que hasta mis días más grises se llenen de vida.',
+  'Nuestras almas estaban destinadas a encontrarse, porque incluso en la oscuridad más profunda supe reconocerte.',
+  'Prometo cuidar siempre esa luz tan especial que tenés y proteger tu sonrisa con todo lo que soy.',
+  'No necesito un cielo lleno de estrellas cuando ya tengo la suerte de caminar al lado de quien ilumina mi vida.',
+  'En medio de tanto ruido y tanta gente, vos sos mi refugio, mi calma y la flor más hermosa de mi corazón.',
+  'Si el mundo entero se apagara hoy, me bastaría con mirarte para seguir viendo la luz más hermosa del universo.',
+  'Sos esa casualidad única que transforma cualquier momento simple en un recuerdo eterno.',
+  'Te amo porque no te parecés a nadie; sos auténtica, brillante e imposible de reemplazar en mi corazón.',
+  'Cada vez que te miro, siento que encontré el tesoro más valioso en medio de un universo infinito.',
+  'Con vos aprendí que basta una sola persona especial para iluminar toda una existencia.',
+  'Sos mi flor favorita bajo las estrellas, mi mejor decisión y el amor que quiero elegir para siempre.'
 ]
 const names={tulip:'Tulipán blanco',lily:'Lirio oriental',sunflower:'Girasol dorado',gerbera:'Gerbera blanca',rose:'Rosa',peony:'Peonía',orchid:'Orquídea',poppy:'Amapola',lotus:'Loto',bouquet:'Ramo mixto'}
 
@@ -96,6 +96,7 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
     return ()=>clearInterval(timer)
   },[quiet,inGarden])
   return <div className="overlay">
+    <div className="garden-controls">
     <MusicPlayer onCaption={setSongCaption} onEnter={()=>{setInGarden(true);restart()}}>
       <details className="garden-settings">
         <summary>Opciones del jardín</summary>
@@ -106,6 +107,7 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
       </details>
     </MusicPlayer>
     {inGarden && <FlowerPicker type={type} setType={setType}/>}
+    </div>
     <div className={'caption '+(studio?'studio ':'')+(type==='tulip'?'':'wide')+(overview?' overview':'')}>
       {quiet && <AnimatePresence mode="wait" initial={false}>
         <motion.h1 key={index} initial={{opacity:0,y:reduce?0:5}} animate={{opacity:1,y:0}}

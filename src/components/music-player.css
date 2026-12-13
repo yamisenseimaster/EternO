@@ -50,7 +50,6 @@
 .track-list span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track-list small {display:block;font-size:12px;color:#dbbfc2}
 .track-list svg {color:var(--petal)}
-.music-launch {position:absolute;right:clamp(18px,3vw,46px);top:clamp(18px,3vw,46px);pointer-events:auto;background:#391c29bb;border:1px solid #facbd15c;z-index:2}
 .turntable :focus-visible {outline:2px solid #ffd4c4;outline-offset:2px}
 @media(hover:hover){.turntable .transport:hover{background:white}.track-list button:hover{background:#f8c4cb24}}
 @media(max-width:500px){.player-body{flex-direction:column;gap:20px;padding:14px 0 18px}.record-art{width:min(66%,210px);flex:auto}.player-info{width:100%;text-align:center}.player-info .transport{margin:9px auto 0}.player-info h2{font-size:38px}.player-info input[type=range]{margin-top:6px}.player-heading span{font-size:25px}}
@@ -81,9 +80,7 @@
 .track-list button small {font-size:11px;font-weight:400;margin-top:3px}
 .turntable .track-disc {width:23px;height:23px;flex:none;color:#dbad99;stroke-width:1.15}
 .track-list button > svg:last-child {width:12px}
-.music-launch {display:inline-flex;gap:9px;padding:0 15px;border-radius:99px;background:#241921cf;color:#fff2df;font:500 13px 'DM Sans Variable',sans-serif;backdrop-filter:blur(12px);max-width:50vw}
 .music-launch span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.music-launch svg {width:18px;flex:none;color:#edb5aa}
 .garden-settings {border-top:1px solid #e1b9ac35;margin-top:12px;padding-top:11px;font-size:13px;color:#efd4cc}
 .garden-settings summary {cursor:pointer;width:fit-content;padding:6px 0}
 .garden-settings label {display:grid;gap:4px;margin:10px 0}
@@ -99,3 +96,14 @@
  .turntable .track-list {grid-template-columns:1fr}
  .turntable .track-list button {min-height:44px}
 }
+
+.garden-controls {position:absolute;z-index:2;left:50%;bottom:max(4%,env(safe-area-inset-bottom),12px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:96vw;width:max-content}
+.garden-controls:has(.music-launch) {padding:3px;border-radius:32px;border:1px solid #eac6b744;background:linear-gradient(120deg,#432936ea,#211720ed);backdrop-filter:blur(15px);box-shadow:0 5px 22px #10050a66}
+.garden-controls:has(dialog[open]) {background:none;border-color:transparent;backdrop-filter:none;box-shadow:none}
+.garden-controls .flower-picker {position:static;transform:none}
+.garden-controls .flower-trigger {height:44px;padding:0 12px;background:none;border:0;box-shadow:none;backdrop-filter:none;font:400 20px 'Instrument Serif',Georgia,serif}
+.music-launch {display:flex;align-items:center;pointer-events:auto;gap:9px;padding:0 13px 0 5px;min-width:0;height:44px;max-width:42vw;border-radius:30px;background:#ffede10a;color:#fff2e7;font:400 22px/1 'Instrument Serif',Georgia,serif}
+.mini-record {position:relative;flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #d6a7a159;background:repeating-radial-gradient(circle,transparent 0 2px,#ffffff15 2px 3px),conic-gradient(#281920,#9a6d70,#251a21,#593d48,#251a21)}
+.mini-record:after {content:'';position:absolute;inset:29%;border-radius:50%;background:radial-gradient(circle,#42232e 0 13%,#e0a5a0 16% 62%,#ad797d 66%);box-shadow:0 0 0 1px #341a24}
+.music-launch:focus-visible {outline:2px solid #f9c7bd}
+@media(max-width:400px){.garden-controls .flower-trigger{font-size:18px;gap:5px;padding:0 7px}.music-launch{font-size:20px}}

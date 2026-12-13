@@ -6,6 +6,8 @@ import * as THREE from 'three'
 import { generateFlower, randomSource } from '../math/flowerGenerators'
 import { floralMaterial } from '../shaders/floralShaders'
 import MoonSky from './MoonSky'
+import PearlButterfly from './PearlButterfly'
+
 
 import Fireflies from './Fireflies'
 
@@ -106,6 +108,7 @@ const focus = [0,1.2,0]
 const orbitTarget = new THREE.Vector3(...focus)
 const initialDirection = new THREE.Vector3(0,1,6.5).normalize()
 const fieldDirection = new THREE.Vector3(0,.58,1).normalize()
+const portraitDirection = new THREE.Vector3(0,.16,1).normalize()
 const overviewDirection = new THREE.Vector3(0,1.65,1).normalize()
 
 // Radius about the orbit target, including the petals of the outermost plant.
@@ -144,6 +147,7 @@ function fieldFraming(vertical,horizontal) {
 
 function CameraNavigation({studio,overview,aspect}) {
   const controls = useRef()
+  const gardenDirection = aspect < 1 ? portraitDirection : fieldDirection
   const camera = useThree(state=>state.camera)
   const vertical = THREE.MathUtils.degToRad(camera.fov*.5)
   const horizontal = Math.atan(Math.tan(vertical)*aspect)
@@ -160,7 +164,7 @@ function CameraNavigation({studio,overview,aspect}) {
     const target = controls.current.target
     offset.copy(camera.position).sub(target)
     const distance = offset.length()
-    const lift = d=>THREE.MathUtils.smoothstep(d,6.58,Math.max(10,overviewDistance))*(Math.asin(overviewDirection.y)-Math.asin(fieldDirection.y))
+    const lift = d=>THREE.MathUtils.smoothstep(d,6.58,Math.max(10,overviewDistance))*(Math.asin(overviewDirection.y)-Math.asin(gardenDirection.y))
     const delta = lift(distance)-lift(lastDistance.current)
     lastDistance.current = distance
     if (Math.abs(delta)<0.000001) return
@@ -177,10 +181,10 @@ function CameraNavigation({studio,overview,aspect}) {
     orbit.update()
     orbit.enableDamping = true
     orbit.target.copy(overview && !studio ? framing.target : orbitTarget)
-    camera.position.copy(overview ? overviewDirection : studio ? initialDirection : fieldDirection)
+    camera.position.copy(overview ? overviewDirection : studio ? initialDirection : gardenDirection)
       .multiplyScalar(presetDistance).add(orbit.target)
     orbit.update()
-  },[camera,studio,overview,presetDistance,framing])
+  },[camera,studio,overview,presetDistance,framing,gardenDirection])
 
   return <OrbitControls ref={controls} target={focus} enablePan={false} enableZoom
     minDistance={1.4} maxDistance={studio ? Math.max(9,fitDistance*1.12) : overviewDistance}
@@ -214,6 +218,7 @@ function Composition({type,studio,replay,overview}) {
     <CameraNavigation studio={studio} overview={overview} aspect={aspect}/>
     {!studio && <><Flower type="tulip" field/><Fireflies planting={fieldInstances}/></>}
     <group ref={hero} scale={scale} position={[0,1.2*(1-scale),0]}>
+      {!studio && <PearlButterfly/>}
       {type==='bouquet' ? bouquet.map(([kind,angle,size,z],i)=>
         <Flower key={kind} type={kind} detail={.55} seed={100+i} progress={progress}
           rotation={[z*.72,0,angle]} scale={size}/>)
