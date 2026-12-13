@@ -11,6 +11,29 @@ uniform sampler2D skyPhoto;
 uniform mat4 inverseProjection;
 uniform mat4 cameraRotation;
 
+float skyHash(vec2 cell) {
+  vec3 p = fract(vec3(cell.xyx)*vec3(.1031,.11369,.13787));
+  p += dot(p,p.yzx+19.19);
+  return fract((p.x+p.y)*p.z);
+}
+
+// Each angular cell owns one star. Wrap the seed at the longitude seam.
+vec3 starLayer(vec2 angles,float columns,float density,float seed) {
+  vec2 grid = angles*(columns/6.2831853);
+  vec2 cell = floor(grid);
+  cell.x = mod(cell.x,columns);
+  cell += seed;
+  float rank = skyHash(cell);
+  vec2 offset = .22+.56*vec2(skyHash(cell+3.7),skyHash(cell+9.2));
+  float radius = length(fract(grid)-offset);
+  float width = max(.018+.044*rank*rank, .52*length(fwidth(grid)));
+  float core = exp(-radius*radius/(width*width));
+  float halo = .095*exp(-radius*radius/(8.*width*width));
+  float twinkle = .80+.20*sin(time*(.42+rank*.65)+rank*173.);
+  vec3 tint = mix(vec3(.57,.66,1.),vec3(1.,.83,.66),skyHash(cell+5.));
+  return tint*(core+halo)*twinkle*smoothstep(1.-density,1.-density+.04,rank);
+}
+
 void mainImage(const in vec4 inputColor, const in vec2 uv,
                const in float depth, out vec4 outputColor) {
   outputColor = inputColor;
@@ -33,6 +56,16 @@ void mainImage(const in vec4 inputColor, const in vec2 uv,
   vec3 twilight = mix(vec3(0.014, 0.019, 0.025), vec3(0.002, 0.006, 0.012),
                       smoothstep(-0.01, 0.38, latitude));
   vec3 sky = mix(twilight, photo, edges);
+  float ridge = latitude-.17-.29*sin(longitude+.42)-.075*sin(3.*longitude);
+  float band = exp(-ridge*ridge/.016);
+  float filaments = .62+.22*sin(18.*longitude+9.*latitude)+.16*cos(32.*latitude-7.*longitude);
+  vec2 angles = vec2(longitude,latitude);
+  vec3 galaxy = vec3(.024,.017,.045)*band*filaments;
+  galaxy += starLayer(angles,290.,.12+.33*band,17.)*.48;
+  galaxy += starLayer(angles,124.,.10,61.)*.9;
+  vec3 moonRay = vec3(0.,sin(.136),-cos(.136));
+  float moonClearance = smoothstep(.031,.057,length(ray-moonRay));
+  outputColor.rgb += galaxy*smoothstep(-.51,-.04,latitude)*moonClearance;
   outputColor.rgb += mix(vec3(0.0014, 0.0010, 0.0020), sky, horizon);
 }
 `

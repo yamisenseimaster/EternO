@@ -20,7 +20,7 @@ export default function SpringLyrics({time}) {
   if(!cue) return null
   return <div className="song-lines" key={cue[0]}>
     {cue[2].map((line,index)=><div key={index} className={index===1?'song-emphasis':''}>
-      {line.map(([start,word])=><span key={start} style={{visibility:time>=start?'visible':'hidden'}}>{word} </span>)}
+      {line.map(([start,word])=><span key={start} className={time>=start?'lyric-word revealed':'lyric-word'} style={{visibility:time>=start?'visible':'hidden'}}>{word} </span>)}
     </div>)}
   </div>
 }
