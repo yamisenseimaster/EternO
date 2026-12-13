@@ -55,3 +55,24 @@ input {width:100%;border-radius:10px;border:1px solid #fff4;background:#0005;pad
 }
 .song-lines {font-family:Arial,sans-serif;font-weight:400;font-size:clamp(15px,3vmin,34px);line-height:1.06;letter-spacing:-.025em}
 .song-emphasis {font-family:'Cormorant Garamond Variable',serif;font-weight:600;font-size:1.5em}
+
+.caption h1 {font-family:'Cormorant Garamond Variable',Georgia,serif;font-weight:550;font-style:normal;letter-spacing:-.025em;max-width:28ch;margin-inline:auto;line-height:1.08;color:#fff5ed}
+.caption .song-lines {font-family:'DM Sans Variable',sans-serif}
+.caption .song-emphasis {font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.flower-picker {position:absolute;left:50%;bottom:max(4%,env(safe-area-inset-bottom),12px);transform:translateX(-50%);z-index:2;pointer-events:auto;font-family:'DM Sans Variable',sans-serif;color:#fff2e7}
+.flower-trigger,.flower-palette {border:1px solid #d3a3b455;background:linear-gradient(140deg,#38202bf5,#20171ff2);backdrop-filter:blur(18px);box-shadow:0 8px 30px #09030a60}
+.flower-trigger {height:46px;border-radius:30px;padding:0 18px;gap:10px;white-space:nowrap;font-size:15px;font-weight:500}
+.picker-chevron {transition:transform .18s;color:#e6c1be}
+.flower-trigger[aria-expanded=true] .picker-chevron {transform:rotate(180deg)}
+.flower-palette {position:absolute;bottom:calc(100% + 10px);left:50%;margin-left:calc(-1 * min(175px,46vw));width:min(350px,92vw);max-height:65dvh;overflow:auto;padding:18px;border-radius:20px}
+.flower-palette h2 {font:550 27px/1.05 'Cormorant Garamond Variable',Georgia,serif;margin:0 0 12px}
+.flower-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.flower-options button {justify-content:flex-start;padding:0 9px;gap:7px;border-radius:10px;min-height:42px;font-size:13px}
+.flower-options button[aria-pressed=true] {background:#ffccd41c;box-shadow:inset 0 0 0 1px #ecc1c03d}
+.flower-options i {width:9px;height:12px;border-radius:70% 25% 65% 35%;flex:none}
+.flower-options svg {margin-left:auto}
+.flower-picker button:focus-visible {outline:2px solid #f9c7bd;outline-offset:1px}
+.overlay:has(.turntable[open]) .flower-picker {visibility:hidden}
+@media(max-width:500px){.music-launch{max-width:44vw}}.flower-shuffle {width:100%;margin-top:10px;border-top:1px solid #ecc1c035;border-radius:0;justify-content:flex-start;padding:0 9px;gap:9px;color:#f4c9c3;font-size:13px}
+.flower-shuffle[aria-pressed=true] {color:#fff2e7}
+.flower-shuffle svg:last-child:not(:first-child) {margin-left:auto}

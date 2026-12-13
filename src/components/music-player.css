@@ -55,3 +55,47 @@
 @media(hover:hover){.turntable .transport:hover{background:white}.track-list button:hover{background:#f8c4cb24}}
 @media(max-width:500px){.player-body{flex-direction:column;gap:20px;padding:14px 0 18px}.record-art{width:min(66%,210px);flex:auto}.player-info{width:100%;text-align:center}.player-info .transport{margin:9px auto 0}.player-info h2{font-size:38px}.player-info input[type=range]{margin-top:6px}.player-heading span{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.vinyl,.turntable[open]{animation:none}}
+
+/* The sleeve and the list share the scales of a printed record jacket. */
+.turntable {
+  --paper:#fff1e2; --petal:#eeb6ac; width:min(688px,calc(100vw - 28px));
+  padding:clamp(18px,3vw,34px); border-radius:18px; scrollbar-width:none;
+  font-family:'DM Sans Variable',sans-serif;
+  background:radial-gradient(ellipse at 4% 2%,#73374799,transparent 67%),linear-gradient(135deg,#371f28f2,#21151de8);
+}
+.turntable::-webkit-scrollbar,.track-list::-webkit-scrollbar {display:none}
+.turntable .player-heading span {font:500 13px 'DM Sans Variable',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.player-heading span svg {width:19px}
+.player-heading button {border:1px solid #d6b0ae38;width:34px;height:34px;min-width:34px}
+.turntable .player-info h2,.turntable .library-head h3,.turntable .record-sleeve span {
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.025em;
+}
+.turntable .player-info h2 {font-size:clamp(37px,5.8vw,64px);line-height:.98;text-wrap:balance}
+.turntable .player-info p {margin-top:10px;color:#f5d5cf;font-size:14px}
+.turntable .library-head h3 {font-size:29px}
+.turntable .record-sleeve span {font-size:clamp(19px,3vw,32px);font-style:italic}
+.turntable .player-body {padding:18px 0 24px}
+.turntable .track-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;max-height:none;scrollbar-width:none}
+.track-list button {border-radius:8px;padding:8px;gap:9px}
+.track-list button span {font-size:14px;font-weight:550}
+.track-list button small {font-size:11px;font-weight:400;margin-top:3px}
+.turntable .track-disc {width:23px;height:23px;flex:none;color:#dbad99;stroke-width:1.15}
+.track-list button > svg:last-child {width:12px}
+.music-launch {display:inline-flex;gap:9px;padding:0 15px;border-radius:99px;background:#241921cf;color:#fff2df;font:500 13px 'DM Sans Variable',sans-serif;backdrop-filter:blur(12px);max-width:50vw}
+.music-launch span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-launch svg {width:18px;flex:none;color:#edb5aa}
+.garden-settings {border-top:1px solid #e1b9ac35;margin-top:12px;padding-top:11px;font-size:13px;color:#efd4cc}
+.garden-settings summary {cursor:pointer;width:fit-content;padding:6px 0}
+.garden-settings label {display:grid;gap:4px;margin:10px 0}
+.garden-settings :is(input,select) {color:#fff2df;background:#301e26;border:1px solid #d2a99e55;border-radius:8px;padding:8px;width:100%}
+.garden-settings>div {display:flex;gap:10px}
+.garden-settings button {padding:0 12px;border:1px solid #cc958e55}
+@media(max-width:500px){
+ .turntable .player-body {display:grid;grid-template-columns:32% 1fr;gap:16px}
+ .turntable .record-art {width:100%}
+ .turntable .player-info {text-align:left}
+ .turntable .player-info .transport {margin:8px 0 0}
+ .turntable .player-info h2 {font-size:35px}
+ .turntable .track-list {grid-template-columns:1fr}
+ .turntable .track-list button {min-height:44px}
+}

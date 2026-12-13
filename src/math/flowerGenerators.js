@@ -79,7 +79,52 @@ export function gerbera(u,v,i) {
   return radial(a,.112+length*v,h,width*x+.016*v*v*sin(i))
 }
 
+export function rose(u,v,i) {
+  const x=2*u-1, opening=i/25, curl=smooth(.62,1,v)
+  const angle=i*golden+.72*(1-opening)*(1-v)+x*(1.14-.35*opening)*sin(PI*.67*v)
+  const radius=.018+(.08+.42*opening)*v**.78+.075*curl*(1-x*x)
+  const height=(.49-.13*opening)*v+.11*(1-opening)-.12*x*x*v**3-.07*curl*opening
+  return radial(angle,radius,height)
+}
+
+export function peony(u,v,i) {
+  const x=2*u-1, opening=i/39
+  const scallop=.033*cos(11*x+.8*sin(i))*v**3
+  const angle=i*golden+x*(.55+.27*opening)*sin(PI*v*.73)
+  return radial(angle,.024+(.15+.43*opening)*v**.88,
+    (.49-.16*opening)*sin(1.9*v)+.12*(1-opening)-.087*x*x*v+scallop)
+}
+
+export function orchid(u,v,i) {
+  const x=2*u-1, span=sin(PI*v)**.68
+  // Two broad wings, three narrow sepals and the cupped lower lip.
+  const angles=[.13,PI-.13,-PI/2,.8,PI-.8,PI/2]
+  const lip=i===5, width=lip?.14:i<2?.29:.117
+  return radial(angles[i],(lip?.31:i<2?.60:.48)*v,
+    (lip?.25:.065)*sin(PI*v)+.086*x*x*span+(lip?.065:.014)*cos(x*5)*v,
+    width*x*span)
+}
+
+export function poppy(u,v,i) {
+  const x=2*u-1, angle=i*PI/2+.11*(i%2)
+  const ripple=.03*sin(x*15+i+v*3)*v**2
+  return radial(angle+x*1.05*sin(PI*.64*v),.028+.62*v,
+    .29*sin(1.9*v)+.075*x*x*v+ripple+.027*(i%2))
+}
+
+export function lotus(u,v,i) {
+  const ring=Math.floor(i/8), x=u*2-1
+  const width=(.19-.033*ring)*sin(PI*v)**.84
+  return radial(i*TAU/8+ring*.39,.05+(.61-.145*ring)*v,
+    (.20+.12*ring)*v+.09*sin(PI*v)+.06*x*x*sin(PI*v),width*x)
+}
+
 const species = {
+  rose:{surface:rose,count:26,tilt:.48,stem:1.06,colors:['#800e32','#ff8aa0']},
+  peony:{surface:peony,count:40,tilt:.57,stem:1.06,colors:['#a44662','#ffe0d4']},
+  orchid:{surface:orchid,count:6,tilt:1.21,stem:1.32,colors:['#743d96','#eed1ff']},
+  poppy:{surface:poppy,count:4,tilt:.85,stem:1.22,colors:['#39142b','#ff6348']},
+  lotus:{surface:lotus,count:24,tilt:.58,stem:1.08,colors:['#f4cfa5','#fb94b8']},
   tulip: { surface:tulip, count:6, tilt:.07, stem:.91 },
   lily: { surface:lily, count:6, tilt:1.06, stem:1.25 },
   sunflower: { surface:sunflower, count:30, tilt:1.27, stem:1.28 },
@@ -98,6 +143,11 @@ function pigment(type,u,v,i,field) {
       : mix('#fff4d6','#ffffff',v)
     const rim = smooth(.93,1,v) + smooth(.91,1,edge)*.54
     c.multiplyScalar((.32+.78*v+.57*rim)*(.81+.19*cos(i*2.1))*(1-.38*edge))
+  } else if (species[type].colors) {
+    const [base,tip]=species[type].colors
+    c=mix(base,tip,.13+.79*v+.07*edge)
+    if(type==='orchid' && i===5) c=mix('#f7cb53','#be3980',v)
+    if(type==='poppy') c.multiplyScalar(.25+.75*smooth(.12,.46,v))
   } else if (type==='lily') {
     c = mix('#c8d936','#ff1e7a',smooth(.04,.32,v))
     c.lerp(color('#ffcce0'),smooth(.66,1,edge+.045*grain))

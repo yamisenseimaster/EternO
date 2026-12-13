@@ -1,18 +1,34 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Flower2,Heart,Music2,Pause,Play,Plus,X} from 'lucide-react'
+import {Disc3,Heart,Pause,Play,Plus,X} from 'lucide-react'
+import {motion,useReducedMotion} from 'framer-motion'
 import springAudio from '../assets/spring-snow.mp3'
+import poetaAudio from '../assets/tu-poeta.mp3'
+import sabesAudio from '../assets/sabes.mp3'
+import irisAudio from '../assets/iris.mp3'
+import esPorTiAudio from '../assets/es-por-ti.mp3'
+import teQuieroTantoAudio from '../assets/te-quiero-tanto.mp3'
 import './music-player.css'
 
-const spring={title:'Spring Snow',artist:'10CM',src:springAudio,lyrics:true}
+const spring={title:'Spring Snow',artist:'10CM',src:springAudio,lyrics:'spring-snow'}
+const poeta={title:'Tu Poeta',artist:'Alex Campos',src:poetaAudio,lyrics:'tu-poeta'}
+const library=[
+  spring,
+  poeta,
+  {title:'Sabes',artist:'Reik',src:sabesAudio,lyrics:'sabes'},
+  {title:'Iris',artist:'Goo Goo Dolls',src:irisAudio,lyrics:'iris'},
+  {title:'Es por ti',artist:'Juanes',src:esPorTiAudio,lyrics:'es-por-ti'},
+  {title:'Te quiero tanto, tanto',artist:'Onda Vaselina (OV7)',src:teQuieroTantoAudio,lyrics:'te-quiero-tanto'}
+]
 const clock=value=>Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0')
-export default function MusicPlayer({onCaption,onEnter}){
+export default function MusicPlayer({onCaption,onEnter,children}){
   const audio=useRef(null),dialog=useRef(null),upload=useRef(null),urls=useRef([])
-  const [tracks,setTracks]=useState([spring])
+  const [tracks,setTracks]=useState(library)
   const [track,setTrack]=useState(spring)
   const [entered,setEntered]=useState(false)
   const [playing,setPlaying]=useState(false)
   const [time,setTime]=useState(0),[duration,setDuration]=useState(0)
   const [error,setError]=useState('')
+  const reduce=useReducedMotion()
   const request=useRef(0)
   useEffect(()=>{
     dialog.current.showModal()
@@ -21,7 +37,7 @@ export default function MusicPlayer({onCaption,onEnter}){
   function sync(){
     const el=audio.current
     setTime(el.currentTime)
-    onCaption(el.paused||!track.lyrics?null:el.currentTime)
+    onCaption(el.paused?null:{track:track.lyrics,time:el.currentTime})
   }
   async function select(next,enterField=true){
     const id=++request.current
@@ -37,11 +53,7 @@ export default function MusicPlayer({onCaption,onEnter}){
     try {
       await el.play()
       if(id!==request.current)return
-      if(enterField){
-        dialog.current.close()
-        setEntered(true)
-        if(!entered)onEnter()
-      }
+      if(enterField) dialog.current.close()
     }catch{
       if(id===request.current)setError('No se pudo reproducir el archivo. Elegí otra canción.')
     }
@@ -57,20 +69,22 @@ export default function MusicPlayer({onCaption,onEnter}){
   }
   return <>
     <audio ref={audio} src={spring.src} preload="metadata" onLoadedMetadata={e=>setDuration(e.currentTarget.duration||0)}
-      onTimeUpdate={sync} onSeeked={sync} onPlay={()=>setPlaying(true)}
+      onTimeUpdate={sync} onSeeked={sync} onPlay={()=>{setPlaying(true);sync()}}
       onPause={()=>{setPlaying(false);onCaption(null)}} onEnded={()=>{setPlaying(false);onCaption(null)}}/>
-    {entered && <button className="music-launch" aria-label="Abrir reproductor" onClick={()=>dialog.current.showModal()}><Music2/></button>}
-    <dialog className="turntable" ref={dialog} aria-labelledby="player-title" onCancel={e=>{if(!entered)e.preventDefault()}}>
-      <div className="player-heading"><span><Flower2 aria-hidden="true"/>Floralia</span>
-        {entered&&<button aria-label="Volver al campo" onClick={()=>dialog.current.close()}><X size={18}/></button>}
+    {entered && <motion.button className="music-launch" aria-label="Abrir reproductor"
+      whileTap={reduce?undefined:{scale:.96}} onClick={()=>dialog.current.showModal()}>
+      <Disc3 aria-hidden="true"/><span>{playing?track.title:'Música'}</span></motion.button>}
+    <dialog className="turntable" ref={dialog} aria-labelledby="player-title" onClose={()=>{if(!entered){setEntered(true);onEnter()}}}>
+      <div className="player-heading"><span><Disc3 aria-hidden="true"/> Cancionero</span>
+        <button aria-label="Volver al campo" onClick={()=>dialog.current.close()}><X size={18}/></button>
       </div>
       <div className="player-body">
         <div className="record-art" aria-hidden="true">
           <div className={'vinyl '+(playing?'spinning':'')}><i/></div>
-          <div className="record-sleeve"><span>Floralia</span></div>
+          <div className="record-sleeve"><span>Para vos</span></div>
         </div>
         <div className="player-info">
-        <h2 id="player-title">{track.title}</h2><p>{track.artist}</p>
+        <motion.h2 key={track.src} id="player-title" initial={{opacity:reduce?1:0}} animate={{opacity:1}}>{track.title}</motion.h2><p>{track.artist}</p>
         <input aria-label="Posición de reproducción" type="range" min="0" max={duration||1} step=".1" style={{'--progress':(duration?time/duration*100:0)+'%'}}
           value={Math.min(time,duration||1)} disabled={!duration} onChange={e=>{audio.current.currentTime=Number(e.target.value);sync()}}/>
         <div className="player-times"><span>{clock(time)}</span><span>{clock(duration)}</span></div>
@@ -82,7 +96,8 @@ export default function MusicPlayer({onCaption,onEnter}){
         <button aria-label="Agregar canciones locales" title="Agregar canciones locales" onClick={()=>upload.current.click()}><Plus size={16}/> Agregar</button>
         <input type="file" hidden ref={upload} accept="audio/*" multiple onChange={importSongs}/></div>
       <div className="track-list">{tracks.map(item=><button key={item.src} aria-current={item===track?'true':undefined} onClick={()=>select(item)}>
-        <i className="track-cover" aria-hidden="true"/><span>{item.title}<small>{item.artist}</small></span><Play size={14}/></button>)}</div>
+        <Disc3 className="track-disc" aria-hidden="true"/><span>{item.title}<small>{item.artist}</small></span><Play size={14}/></button>)}</div>
+      {children}
       {error&&<p role="alert">{error}</p>}
     </dialog>
   </>

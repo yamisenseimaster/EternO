@@ -3,12 +3,15 @@ import {createRoot} from 'react-dom/client'
 import FloralScene from './components/FloralScene'
 import OverlayUI from './components/OverlayUI'
 import '@fontsource-variable/cormorant-garamond/index.css'
+import '@fontsource/instrument-serif/latin-400.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+import '@fontsource-variable/dm-sans/index.css'
 import './index.css'
 
 export default function App(){
   const [type,setType]=useState('tulip')
   const [studio,setStudio]=useState(false)
-  const [message,setMessage]=useState('This is how I see you')
+  const [message,setMessage]=useState('')
   const [replay,setReplay]=useState(0)
   const [overview,setOverview]=useState(false)
   const scene={type,studio,replay,overview}

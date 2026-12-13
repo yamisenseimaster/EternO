@@ -1,99 +1,119 @@
-import React, {useEffect,useRef,useState} from 'react'
-import {AnimatePresence,motion} from 'framer-motion'
+import {Check,ChevronUp,Flower2,Shuffle} from 'lucide-react'
+import React,{useEffect,useRef,useState} from 'react'
+import {AnimatePresence,motion,useReducedMotion} from 'framer-motion'
 import MusicPlayer from './MusicPlayer'
 import SpringLyrics from './SpringLyrics'
-import {Check, ChevronUp, Orbit, PencilLine, RotateCcw, Sprout, X} from 'lucide-react'
+import PoetaLyrics from './PoetaLyrics'
+import ClipLyrics from './ClipLyrics'
 
-const names={tulip:'Tulipán blanco',lily:'Lirio oriental',sunflower:'Girasol dorado',gerbera:'Gerbera blanca',bouquet:'Ramo mixto'}
-function Tulip(){
-  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round">
-    <path d="M6 4q4 1 6 5 2-4 6-5v5a6 6 0 0 1-12 0ZM9 5.5 12 2l3 3.5M12 15v7m0-1q-6 0-8-5 6 0 8 5Zm0 0q6 0 8-5-6 0-8 5Z"/>
-  </svg>
+const phrases = [
+  'De todo este jardín, te elegiría a vos.',
+  'Te amo hasta en los días en que me faltan las palabras.',
+  'Me gusta quién soy cuando estoy con vos.',
+  'Conozco tu risa y aun así siempre me sorprende.',
+  'Si pudiera guardarme un instante, sería tu abrazo.',
+  'Qué suerte la mía, coincidir con vos.',
+  'Te pienso hasta cuando vengo a contarte una pavada.',
+  'Me alcanza con verte para que el día cambie.',
+  'Quiero aprenderme todas tus formas de sonreír.',
+  'A tu lado, hasta el silencio me hace bien.',
+  'Te amo en los días de fiesta y en los martes de lluvia.',
+  'Siempre me queda un beso más para vos.',
+  'Hay canciones que empiezan y ya tienen tu nombre.',
+  'Mi lugar favorito es cerquita tuyo.',
+  'Haría este jardín mil veces por verte sonreír.',
+  'Me enamora la forma en que mirás el mundo.',
+  'Todavía me dan ganas de conquistarte.',
+  'Si me das la mano, vamos despacio.',
+  'Lo más lindo de volver es encontrarte.',
+  'Mañana te voy a elegir otra vez.'
+]
+const names={tulip:'Tulipán blanco',lily:'Lirio oriental',sunflower:'Girasol dorado',gerbera:'Gerbera blanca',rose:'Rosa',peony:'Peonía',orchid:'Orquídea',poppy:'Amapola',lotus:'Loto',bouquet:'Ramo mixto'}
+
+const flowerTints={tulip:'#fff5dd',lily:'#ff9fbe',sunflower:'#ffd26f',gerbera:'#e6eadf',rose:'#eb6885',peony:'#ffb6c8',orchid:'#dbabec',poppy:'#fa866d',lotus:'#f0bfd5',bouquet:'#bdcba8'}
+
+function nextFlower(current){
+  const choices=Object.keys(names).filter(id=>id!==current)
+  return choices[Math.floor(Math.random()*choices.length)]
 }
-function Button({label,children,...props}){
-  return <button aria-label={label} title={label} {...props}>{children}</button>
-}
-export default function OverlayUI({type,setType,studio,setStudio,message,setMessage,replay,restart,overview,setOverview}){
-  const [panel,open]=useState('')
-  const [idle,setIdle]=useState(false)
-  const bar=useRef()
-  const [songTime,setSongTime]=useState(null)
+
+function FlowerPicker({type,setType}){
+  const [open,setOpen]=useState(false)
+  const [shuffle,setShuffle]=useState(false)
   useEffect(()=>{
-    let timeout
-    function wake(){
-      setIdle(false)
-      clearTimeout(timeout)
-      if(!panel) timeout=setTimeout(()=>setIdle(true),9000)
-    }
-    function close(e){
-      wake()
-      if(!bar.current?.contains(e.target)) open('')
-    }
-    function key(e){
-      wake()
-      if(e.key==='Escape')open('')
-    }
-    wake()
-    window.addEventListener('pointermove',wake)
-    window.addEventListener('pointerdown',close)
-    window.addEventListener('keydown',key)
+    if(!shuffle) return
+    const timer=setTimeout(()=>setType(nextFlower(type)),15000)
+    return ()=>clearTimeout(timer)
+  },[shuffle,type,setType])
+  const root=useRef(null), trigger=useRef(null)
+  const reduce=useReducedMotion()
+  useEffect(()=>{
+    if(!open) return
+    const dismiss=e=>{if(!root.current?.contains(e.target)) setOpen(false)}
+    const escape=e=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}}
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('keydown',escape)
     return ()=>{
-      clearTimeout(timeout)
-      window.removeEventListener('pointermove',wake)
-      window.removeEventListener('pointerdown',close)
-      window.removeEventListener('keydown',key)
+      document.removeEventListener('pointerdown',dismiss)
+      document.removeEventListener('keydown',escape)
     }
-  },[panel])
-  const toggle=name=>open(panel===name?'':name)
-  return <div className={'overlay '+(idle?'idle':'')}>
-    <MusicPlayer onCaption={setSongTime} onEnter={restart}/>
-    <header className="chrome absolute inset-x-0 top-0 flex items-center justify-between">
-      <div className="brand flex items-center gap-2">
-        <svg width="34" height="34" viewBox="-18 -18 36 36" fill="none" stroke="currentColor">
-          {Array.from({length:9},(_,i)=><ellipse key={i} cy="-8" ry="8" rx="3.8" transform={'rotate('+i*40+')'}/>)}
-        </svg>Floralia
-      </div>
-    </header>
+  },[open])
+  return <div className="flower-picker" ref={root} onBlur={e=>{
+    if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setOpen(false)
+  }}>
+    <button ref={trigger} className="flower-trigger" aria-expanded={open} aria-controls="flower-palette"
+      aria-label={'Elegir flor: '+names[type]} onClick={()=>setOpen(value=>!value)}>
+      {shuffle?<Shuffle size={18}/>:<Flower2 size={20} color={flowerTints[type]}/>}{names[type]}<ChevronUp className="picker-chevron" size={15}/>
+    </button>
+    {open && <motion.div id="flower-palette" className="flower-palette" role="group" aria-label="Elegir flor"
+      initial={{opacity:reduce?1:0,y:reduce?0:6}} animate={{opacity:1,y:0}} transition={{duration:.17}}>
+      <h2>Elegí tu flor</h2>
+      <div className="flower-options">{Object.entries(names).map(([id,name])=>
+        <button key={id} aria-pressed={type===id} onClick={()=>{setShuffle(false);setType(id);setOpen(false);trigger.current?.focus()}}>
+          <i aria-hidden="true" style={{background:flowerTints[id]}}/>{name}{id===type && <Check size={14}/>}
+        </button>
+      )}</div>
+      <button className="flower-shuffle" aria-pressed={shuffle} onClick={()=>{
+        if(!shuffle) setType(nextFlower(type))
+        setShuffle(!shuffle)
+        setOpen(false)
+        trigger.current?.focus()
+      }}><Shuffle size={16}/>Modo aleatorio{shuffle && <Check size={14}/>}</button>
+    </motion.div>}
+  </div>
+}
+
+export default function OverlayUI({type,setType,studio,setStudio,message,setMessage,restart,overview}){
+  const [songCaption,setSongCaption]=useState(null)
+  const [index,setIndex]=useState(0)
+  const [inGarden,setInGarden]=useState(false)
+  const quiet=songCaption===null
+  const reduce=useReducedMotion()
+  const dedication=index===0 && message.trim() ? message : phrases[index]
+  useEffect(()=>{
+    if(!quiet || !inGarden) return
+    const timer=setInterval(()=>setIndex(i=>(i+1)%phrases.length),7000)
+    return ()=>clearInterval(timer)
+  },[quiet,inGarden])
+  return <div className="overlay">
+    <MusicPlayer onCaption={setSongCaption} onEnter={()=>{setInGarden(true);restart()}}>
+      <details className="garden-settings">
+        <summary>Opciones del jardín</summary>
+        <label>Tu dedicatoria<input maxLength={80} placeholder={phrases[0]} value={message}
+          onChange={e=>{setMessage(e.target.value);setIndex(0)}}/></label>
+        <div><button onClick={()=>setStudio(!studio)}>{studio?'Volver al campo':'Estudio 360°'}</button>
+          <button onClick={restart}>Repetir crecimiento</button></div>
+      </details>
+    </MusicPlayer>
+    {inGarden && <FlowerPicker type={type} setType={setType}/>}
     <div className={'caption '+(studio?'studio ':'')+(type==='tulip'?'':'wide')+(overview?' overview':'')}>
-      <div hidden={songTime!==null}>
-      <motion.h1 key={type+replay}
-        initial={{opacity:0,filter:'blur(10px)',y:12}}
-        animate={{opacity:1,filter:'blur(0px)',y:0}}
-        transition={{delay:1.8,duration:2.2,ease:[.16,1,.3,1]}}
-        style={{fontSize:message.length>42?'clamp(21px,3.6vmin,38px)':undefined}}>
-        {message}
-      </motion.h1>
-      </div>
-      {songTime!==null && <SpringLyrics time={songTime}/>}
-    </div>
-    <div ref={bar} className="chrome dock">
-      <AnimatePresence>
-        {panel && <motion.section key={panel} className="glass"
-          initial={{opacity:0,y:7}} animate={{opacity:1,y:0}} exit={{opacity:0,y:7}}>
-          {panel==='flower'?Object.entries(names).map(([id,name])=>
-            <button key={id} aria-pressed={type===id} onClick={()=>{setType(id);open('')}}>
-              <span className={'sample '+id}/>{name}{type===id&&<Check className="ml-auto"/>}
-            </button>):<form onSubmit={e=>{e.preventDefault();open('')}}>
-              <div className="flex justify-between items-center">
-                <label htmlFor="message">Tu mensaje</label>
-                <Button type="button" label="Cerrar" onClick={()=>open('')}><X/></Button>
-              </div>
-              <input id="message" autoFocus maxLength={80} value={message} onChange={e=>setMessage(e.target.value)}/>
-            </form>}
-        </motion.section>}
-      </AnimatePresence>
-      <nav className="glass flex items-center">
-        <Button label="Elegir flor" aria-expanded={panel==='flower'} onClick={()=>toggle('flower')}>
-          <Tulip/>{names[type]}<ChevronUp size={14}/>
-        </Button>
-        <i/>
-        <Button label={studio?'Volver al campo':'Estudio 360°'} aria-pressed={studio} onClick={()=>{open('');setStudio(!studio)}}>
-          {studio?<Sprout/>:<Orbit/>}<span>{studio?'Campo':'Estudio 360°'}</span>
-        </Button>
-        <i/>
-        <Button label="Editar mensaje" onClick={()=>toggle('message')}><PencilLine/></Button>
-        <Button label="Repetir crecimiento" onClick={()=>{open('');restart()}}><RotateCcw/></Button>
-      </nav>
+      {quiet && <AnimatePresence mode="wait" initial={false}>
+        <motion.h1 key={index} initial={{opacity:0,y:reduce?0:5}} animate={{opacity:1,y:0}}
+          exit={{opacity:0,y:reduce?0:-3}} transition={{duration:reduce?0:.55}}>{dedication}</motion.h1>
+      </AnimatePresence>}
+      {songCaption?.track==='spring-snow' && <SpringLyrics time={songCaption.time}/>}
+      {songCaption?.track==='tu-poeta' && <PoetaLyrics time={songCaption.time}/>}
+      {songCaption && <ClipLyrics {...songCaption}/>}
     </div>
   </div>
 }
