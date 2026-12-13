@@ -13,7 +13,7 @@ export default function App(){
   const [overview,setOverview]=useState(false)
   const scene={type,studio,replay,overview}
   function switchStudio(value){
-    setOverview(false)
+    setOverview(!value)
     setStudio(value)
   }
   return <main>

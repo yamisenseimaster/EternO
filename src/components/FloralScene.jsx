@@ -7,22 +7,51 @@ import { generateFlower, randomSource } from '../math/flowerGenerators'
 import { floralMaterial } from '../shaders/floralShaders'
 import MoonSky from './MoonSky'
 
+import Fireflies from './Fireflies'
+
 function fieldLayout() {
   const rand = randomSource(913)
   const positions = [], variations = []
-  for(let row=0;row<18;row++) {
-    const z = 4.6-row*.72-.028*row*row
-    const width = Math.max(3.4,(6.5-z)*.83)
-    const count = 10+row
-    for(let j=0;j<count;j++) {
-      const x = width*((j+.12+.76*rand())/count*2-1)
-      const depth = z+.61*(rand()-.5)
-      if(Math.hypot(x,depth)<1.12 || (depth>0 && Math.abs(x)<.42 && depth<3.7)) continue
-      const scale = .53+.27*rand()
-      positions.push(x,-.16+.17*rand(),depth,scale)
-      variations.push(rand()*6.28,(rand()-.5)*.44,rand()*6.28,
-        (.52+rand()**2*1.9)*Math.exp(Math.min(0,depth+3)*.13))
+  // Sample the classic heart by arc length so its cleft and point stay crisp.
+  const outline = new THREE.CurvePath()
+  const point = t => new THREE.Vector2(
+    8 * Math.sin(t)**3,
+    -.5 * (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
+  )
+  let previous = point(0)
+  for (let i=1; i<=360; i++) {
+    const next = point(i*Math.PI/180)
+    outline.add(new THREE.LineCurve(previous,next))
+    previous = next
+  }
+  const sites = Array.from({length:108}, (_,i)=>outline.getPoint(i/108))
+  const border = sites.slice()
+  while (sites.length < 920) {
+    let best, bestSpacing = -1
+    for (let trial=0; trial<28; trial++) {
+      const p = new THREE.Vector2(rand()*16-8,rand()*15-6.3)
+      if (Math.hypot(p.x*2.28,p.y*1.5)<1.25 || !inside(p)) continue
+      let spacing=Infinity
+      for(const site of sites){
+        const dx=(site.x-p.x)*2.28, dz=(site.y-p.y)*1.5
+        spacing=Math.min(spacing,dx*dx+dz*dz)
+        if(spacing<=bestSpacing) break
+      }
+      if (spacing>bestSpacing) { best=p; bestSpacing=spacing }
     }
+    if (best) sites.push(best)
+  }
+  function inside(p) {
+    let result=false
+    for (let i=0,j=border.length-1; i<border.length; j=i++) {
+      const a=border[i], b=border[j]
+      if ((a.y>p.y)!==(b.y>p.y) && p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x) result=!result
+    }
+    return result
+  }
+  for (const {x,y:z} of sites) {
+    positions.push(x*2.28,-.12+.1*rand(),z*1.5,.78+.20*rand())
+    variations.push(rand()*6.28,(rand()-.5)*.44,rand()*6.28,.78+rand()**2*1.2)
   }
   return {
     placement:new THREE.InstancedBufferAttribute(new Float32Array(positions),4),
@@ -32,7 +61,7 @@ function fieldLayout() {
 
 function buildLayers(type,field,detail,seed) {
   const layers = generateFlower(type,{field,detail,seed})
-  const instances = field && fieldLayout()
+  const instances = field && planting
   return Object.entries(layers).map(([name,data])=>{
     const geometry = field ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry()
     for(const [key,array,size] of [
@@ -76,32 +105,41 @@ const bouquet = [
 const focus = [0,1.2,0]
 const orbitTarget = new THREE.Vector3(...focus)
 const initialDirection = new THREE.Vector3(0,1,6.5).normalize()
-const overviewDirection = new THREE.Vector3(0,.8,1).normalize()
+const fieldDirection = new THREE.Vector3(0,.58,1).normalize()
+const overviewDirection = new THREE.Vector3(0,1.65,1).normalize()
 
 // Radius about the orbit target, including the petals of the outermost plant.
-const fieldInstances = fieldLayout().placement
+const planting = fieldLayout()
+const fieldInstances = planting.placement
 const plantingBounds = new THREE.Box3()
-let fieldRadius = 0
+
 for (let i=0; i<fieldInstances.count; i++) {
   const root = new THREE.Vector3().fromBufferAttribute(fieldInstances,i)
   const margin = fieldInstances.getW(i)
   plantingBounds.expandByPoint(root.clone().add(new THREE.Vector3(-margin,0,-margin)))
   plantingBounds.expandByPoint(root.clone().add(new THREE.Vector3(margin,2*margin,margin)))
-  fieldRadius = Math.max(fieldRadius,root.distanceTo(orbitTarget)+2*fieldInstances.getW(i))
+
 }
 const plantingCenter = plantingBounds.getCenter(new THREE.Vector3())
 const screenUp = new THREE.Vector3().crossVectors(overviewDirection,new THREE.Vector3(1,0,0))
 
-function fieldFramingDistance(vertical,horizontal) {
-  let distance = 0
-  for (let i=0; i<fieldInstances.count; i++) {
-    const offset = new THREE.Vector3().fromBufferAttribute(fieldInstances,i).sub(plantingCenter)
-    const margin = fieldInstances.getW(i)*2
-    const verticalFit = (Math.abs(offset.dot(screenUp))+margin)/Math.tan(vertical)
-    const horizontalFit = (Math.abs(offset.x)+margin)/Math.tan(horizontal)
-    distance = Math.max(distance,offset.dot(overviewDirection)+Math.max(verticalFit,horizontalFit))
+function fieldFraming(vertical,horizontal) {
+  // Allow space for the bottom controls and balance the projected petals in perspective.
+  const top = .94*Math.tan(vertical), bottom = .82*Math.tan(vertical)
+  const side = .94*Math.tan(horizontal)
+  let upper=-Infinity, lower=-Infinity, width=0
+  for(let i=0;i<fieldInstances.count;i++){
+    const p=new THREE.Vector3().fromBufferAttribute(fieldInstances,i).sub(plantingCenter)
+    const radius=fieldInstances.getW(i)
+    p.y+=radius
+    const depth=p.dot(overviewDirection)+radius
+    const height=p.dot(screenUp)
+    upper=Math.max(upper,depth+(height+radius)/top)
+    lower=Math.max(lower,depth+(-height+radius)/bottom)
+    width=Math.max(width,depth+(Math.abs(p.x)+radius)/side)
   }
-  return distance*1.12
+  const shift=(upper-lower)/(1/top+1/bottom)
+  return {distance:Math.max(width,upper-shift/top),target:plantingCenter.clone().addScaledVector(screenUp,shift)}
 }
 
 function CameraNavigation({studio,overview,aspect}) {
@@ -109,24 +147,43 @@ function CameraNavigation({studio,overview,aspect}) {
   const camera = useThree(state=>state.camera)
   const vertical = THREE.MathUtils.degToRad(camera.fov*.5)
   const horizontal = Math.atan(Math.tan(vertical)*aspect)
-  const fitDistance = (studio ? 1.9 : fieldRadius)*1.06/Math.sin(Math.min(vertical,horizontal))
-  const overviewDistance = useMemo(()=>studio ? fitDistance : fieldFramingDistance(vertical,horizontal),
-    [studio,fitDistance,vertical,horizontal])
+  const fitDistance = 1.9*1.06/Math.sin(Math.min(vertical,horizontal))
+  const framing = useMemo(()=>fieldFraming(vertical,horizontal),[vertical,horizontal])
+  const overviewDistance = studio ? fitDistance : framing.distance
   const presetDistance = overview ? overviewDistance : studio ? 4.65 : 6.58
 
+  const lastDistance = useRef(presetDistance)
+  const offset = useMemo(()=>new THREE.Vector3(),[])
+  const spherical = useMemo(()=>new THREE.Spherical(),[])
+  useFrame(()=>{
+    if (studio || !controls.current) return
+    const target = controls.current.target
+    offset.copy(camera.position).sub(target)
+    const distance = offset.length()
+    const lift = d=>THREE.MathUtils.smoothstep(d,6.58,Math.max(10,overviewDistance))*(Math.asin(overviewDirection.y)-Math.asin(fieldDirection.y))
+    const delta = lift(distance)-lift(lastDistance.current)
+    lastDistance.current = distance
+    if (Math.abs(delta)<0.000001) return
+    spherical.setFromVector3(offset)
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi-delta,.07,1.55)
+    target.lerpVectors(orbitTarget,framing.target,THREE.MathUtils.smoothstep(distance,6.58,overviewDistance))
+    camera.position.copy(offset.setFromSpherical(spherical)).add(target)
+    camera.lookAt(target)
+  })
   useLayoutEffect(()=>{
+    lastDistance.current = presetDistance
     const orbit = controls.current
     orbit.enableDamping = false
     orbit.update()
     orbit.enableDamping = true
-    orbit.target.copy(overview && !studio ? plantingCenter : orbitTarget)
-    camera.position.copy(overview ? overviewDirection : initialDirection)
+    orbit.target.copy(overview && !studio ? framing.target : orbitTarget)
+    camera.position.copy(overview ? overviewDirection : studio ? initialDirection : fieldDirection)
       .multiplyScalar(presetDistance).add(orbit.target)
     orbit.update()
-  },[camera,studio,overview,presetDistance])
+  },[camera,studio,overview,presetDistance,framing])
 
   return <OrbitControls ref={controls} target={focus} enablePan={false} enableZoom
-    minDistance={1.4} maxDistance={Math.max(9,fitDistance*1.12)}
+    minDistance={1.4} maxDistance={studio ? Math.max(9,fitDistance*1.12) : overviewDistance}
     minPolarAngle={.07} maxPolarAngle={1.55}
     enableDamping dampingFactor={.09} rotateSpeed={.65} zoomSpeed={1.15}/>
 }
@@ -155,7 +212,7 @@ function Composition({type,studio,replay,overview}) {
     <color attach="background" args={['#000000']}/>
     <fogExp2 attach="fog" args={['#000000',.035]}/>
     <CameraNavigation studio={studio} overview={overview} aspect={aspect}/>
-    {!studio && <Flower type="tulip" field/>}
+    {!studio && <><Flower type="tulip" field/><Fireflies planting={fieldInstances}/></>}
     <group ref={hero} scale={scale} position={[0,1.2*(1-scale),0]}>
       {type==='bouquet' ? bouquet.map(([kind,angle,size,z],i)=>
         <Flower key={kind} type={kind} detail={.55} seed={100+i} progress={progress}
@@ -175,3 +232,4 @@ export default function FloralScene(props) {
     <Composition {...props}/>
   </Canvas>
 }
+

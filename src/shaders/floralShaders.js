@@ -54,6 +54,14 @@ void main() {
   float fogDepth = max(0.,distanceToEye-max(0.,orbitDistance-6.58));
   float fog = exp(-.035*.035*fogDepth*fogDepth);
   vLight = pigment*strength*fog*(1.+dust*1.6);
+  #ifdef FIELD
+    // The two seeded angles give each tulip an independent period and offset.
+    float period = mix(92.,138.,variation.x/6.28);
+    float pulseTime = mod(uTime + period*variation.z/6.28, period);
+    float envelope = smoothstep(0.,2.4,pulseTime)*(1.-smoothstep(2.4,5.6,pulseTime));
+    float petals = smoothstep(.005,.04,pigment.r-pigment.g);
+    vLight += vec3(2.0,.34,.43)*envelope*petals*fog;
+  #endif
   vAlpha = visible;
   vUv = uv;
   #ifdef POINTS_LAYER

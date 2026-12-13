@@ -136,7 +136,7 @@ export function generateFlower(type='tulip',{field=false,seed=42,detail=1}={}) {
   const rand = randomSource(seed)
   const pts = layer(), hair = layer(), streaks = layer()
   const surfSamples = []
-  const density = field ? 1550 : Math.round(52000*detail)
+  const density = field ? 810 : Math.round(52000*detail)
   const bend = field ? .11 : .046
   const center = t => new Vector3(bend*(sin(PI*t)-.36*sin(TAU*t)),stem*t,.033*sin(PI*t))
   const stemSurface = (u,v) => radial(TAU*u,.015+.007*(1-v),0).add(center(v))
@@ -210,7 +210,7 @@ export function generateFlower(type='tulip',{field=false,seed=42,detail=1}={}) {
       }
     }
   }
-  const fibers = field ? 185 : Math.round((type==='gerbera'?34000:21500)*detail)
+  const fibers = field ? 65 : Math.round((type==='gerbera'?34000:21500)*detail)
   for(let j=0;j<fibers;j++) {
     const {fn,u,v,p,c,g,part} = surfSamples[Math.floor(rand()*surfSamples.length)]
     const {normal,tangent} = frame(fn,u,v)
@@ -225,7 +225,7 @@ export function generateFlower(type='tulip',{field=false,seed=42,detail=1}={}) {
     vertex(hair,mid,tint,0,.5,g)
     vertex(hair,end,tint,0,1,g)
   }
-  const trails = field ? 48 : Math.round((type==='gerbera'?4900:2900)*detail)
+  const trails = field ? 22 : Math.round((type==='gerbera'?4900:2900)*detail)
   // Select a nearby second sample in the same thin horizontal slice.
   const bins = new Map()
   for(const s of surfSamples) {
