@@ -107,3 +107,81 @@
 .mini-record:after {content:'';position:absolute;inset:29%;border-radius:50%;background:radial-gradient(circle,#42232e 0 13%,#e0a5a0 16% 62%,#ad797d 66%);box-shadow:0 0 0 1px #341a24}
 .music-launch:focus-visible {outline:2px solid #f9c7bd}
 @media(max-width:400px){.garden-controls .flower-trigger{font-size:18px;gap:5px;padding:0 7px}.music-launch{font-size:20px}}
+.dedication {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  pointer-events: auto;
+  width: min(540px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(22px, 6vmin, 52px) clamp(20px, 5vw, 54px);
+  overflow: auto;
+  border: 1px solid #e8af9f66;
+  border-radius: 48% 48% 16px 16px / 20% 20% 16px 16px;
+  background: radial-gradient(ellipse at 50% 5%, #552b3a, #21151d 74%);
+  color: #fff1e2;
+  text-align: center;
+  box-shadow: inset 0 0 0 5px #e8af9f12, 0 24px 80px #0b040b9c;
+}
+
+.dedication[open] { animation: player-in .45s ease-out; }
+.dedication::backdrop { background: #14091388; backdrop-filter: blur(4px); }
+.overlay:has(.dedication[open]) :is(.caption,.dock,header,.flower-picker) { visibility: hidden; }
+
+.dedication-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 88px;
+  aspect-ratio: 1;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  border: 1px solid #e8af9f88;
+  background: #733749;
+  color: #ffd4c5;
+  box-shadow: inset 0 0 0 4px #f6bdab26, 0 4px 24px #1b0c1680;
+}
+
+.dedication-seal span { font: 400 32px/.9 'Instrument Serif', Georgia, serif; }
+.dedication-seal svg { stroke-width: 1.4; }
+.dedication h1 {
+  font: 400 clamp(40px, 8vw, 68px)/.95 'Instrument Serif', Georgia, serif;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.dedication #dedication-message {
+  max-width: 35ch;
+  margin: 18px auto 0;
+  font: 450 clamp(14px, 3.7vw, 16px)/1.55 'DM Sans Variable', sans-serif;
+  color: #f7ded7;
+  text-wrap: pretty;
+}
+
+.dedication-signature {
+  margin: 12px 0 24px;
+  font: italic 400 29px/1.1 'Instrument Serif', Georgia, serif;
+  color: #ffc1b6;
+}
+
+.dedication button {
+  height: 46px;
+  margin: 0 auto;
+  padding: 0 24px;
+  background: #ffe9d9;
+  color: #4d2332;
+  font: 400 21px/1 'Instrument Serif', Georgia, serif;
+}
+
+.dedication button:hover { background: #fff4ea; }
+.dedication-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.dedication-actions button { margin:0; }
+.story-invitation { display:inline-flex; align-items:center; min-height:46px; padding:0 17px; border:1px solid #e8af9f77; border-radius:24px; color:#ffd4c5; font:400 19px 'Instrument Serif',Georgia,serif; text-decoration:none; }
+.story-invitation:hover {background:#e8af9f14}
+.story-invitation:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.dedication button:focus-visible { outline: 2px solid #ffd4c5; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .dedication[open] { animation: none; }
+}

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Disc3,Heart,Pause,Play,Plus,X} from 'lucide-react'
+import {Disc3,Flower2,Heart,Pause,Play,Plus,X} from 'lucide-react'
 import {motion,useReducedMotion} from 'framer-motion'
 import springAudio from '../assets/spring-snow.mp3'
 import poetaAudio from '../assets/tu-poeta.mp3'
@@ -21,6 +21,7 @@ const library=[
 ]
 const clock=value=>Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0')
 export default function MusicPlayer({onCaption,onEnter,children}){
+  const dedication=useRef(null)
   const audio=useRef(null),dialog=useRef(null),upload=useRef(null),urls=useRef([])
   const [tracks,setTracks]=useState(library)
   const [track,setTrack]=useState(spring)
@@ -31,7 +32,7 @@ export default function MusicPlayer({onCaption,onEnter,children}){
   const reduce=useReducedMotion()
   const request=useRef(0)
   useEffect(()=>{
-    dialog.current.showModal()
+    dedication.current.showModal()
     return ()=>urls.current.forEach(url=>URL.revokeObjectURL(url))
   },[])
   function sync(){
@@ -68,6 +69,21 @@ export default function MusicPlayer({onCaption,onEnter,children}){
     event.target.value=''
   }
   return <>
+    <dialog className="dedication" ref={dedication} aria-labelledby="dedication-title"
+      aria-describedby="dedication-message" onClose={()=>dialog.current.showModal()}>
+      <div className="dedication-seal" aria-hidden="true">
+        <Heart size={14}/>
+        <span>NA</span>
+        <Flower2 size={16}/>
+      </div>
+      <h1 id="dedication-title">Para Natalia Almazan</h1>
+      <p id="dedication-message">Sos el amor de mi vida. Hice este jardín para vos, para regalarte un pedacito de lo que siento cada vez que te miro.</p>
+      <p className="dedication-signature">Con todo mi amor.</p>
+      <div className="dedication-actions">
+        <button onClick={()=>dedication.current.close()}>Abrir el jardín</button>
+        <a className="story-invitation" href="#dedicatorias">Recorrer tus dedicatorias</a>
+      </div>
+    </dialog>
     <audio ref={audio} src={spring.src} preload="metadata" onLoadedMetadata={e=>setDuration(e.currentTarget.duration||0)}
       onTimeUpdate={sync} onSeeked={sync} onPlay={()=>{setPlaying(true);sync()}}
       onPause={()=>{setPlaying(false);onCaption(null)}} onEnded={()=>{setPlaying(false);onCaption(null)}}/>

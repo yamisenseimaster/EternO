@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 body { margin:0; background:black; color:white; font-family:Arial,sans-serif }
+.story-loading {display:grid;place-items:center;background:#fbe8eb;color:#522d39;font:28px 'Instrument Serif',Georgia,serif}
 main,.overlay {position:fixed; inset:0; overflow:hidden}
 .overlay {pointer-events:none;background:linear-gradient(transparent 73%,#0008)}
 .chrome {transition:opacity .6s}
