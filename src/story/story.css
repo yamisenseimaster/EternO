@@ -84,3 +84,43 @@
 }
 .tiempo .prop-6:nth-last-child(2),.tiempo .prop-6:nth-child(6) {filter:hue-rotate(56deg) saturate(.8) brightness(1.35)}
 .siempre .prop-6 {filter:hue-rotate(275deg) saturate(.7)}
+
+.scene-ornament {position:absolute;z-index:1;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%);pointer-events:none}
+.scene-ornament img {display:block;width:100%;height:auto;filter:drop-shadow(2px 4px 3px #59233326)}
+@media (orientation:portrait) {
+ .scene-ornament {left:var(--mx);top:var(--my);width:calc(var(--w)*1.35)}
+}
+
+.scene-prop {--cast:8px;--softness:6px}
+.scene-prop.prop-6,.scene-prop.prop-9 {--cast:4px;--softness:3px}
+.scene-prop.prop-2 {--cast:14px;--softness:10px}
+.scene-prop img {filter:drop-shadow(1px 2px 1px #45203229) drop-shadow(calc(var(--cast)*.55) var(--cast) var(--softness) #4c253c48)}
+.scene-ornament img {filter:drop-shadow(1px 2px 2px #45203226) drop-shadow(3px 6px 5px #4c253c36)}
+.scene-glints {position:absolute;inset:0;pointer-events:none;z-index:1}
+.scene-glints i {position:absolute;width:clamp(5px,.7vw,12px);aspect-ratio:1;background:#ffefbf;
+ clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:.6}
+@media(prefers-reduced-motion:no-preference) {
+ .scene-prop img {animation:prop-sway var(--period) ease-in-out var(--delay) infinite}
+ .prop-3 img,.prop-10 img {animation-name:prop-pendulum;transform-origin:50% 28%}
+ .prop-6 img,.prop-5 img {animation-name:prop-pulse}
+ .prop-7 img {animation-name:prop-glide}
+ .scene-glints i {animation:scene-shimmer 5.6s ease-in-out infinite}
+ .romance-scene[data-active="false"] .scene-glints i {animation-play-state:paused}
+}
+@keyframes prop-sway {
+ 0%,100% {transform:perspective(600px) rotateZ(var(--angle)) rotateY(-5deg)}
+ 50% {transform:perspective(600px) translateY(-5px) rotateY(8deg) rotateX(3deg)}
+}
+@keyframes prop-pendulum {
+ 0%,100% {transform:perspective(600px) rotateZ(-5deg) rotateY(-5deg)}
+ 50% {transform:perspective(600px) translateY(-6px) rotateZ(4deg) rotateY(7deg)}
+}
+@keyframes prop-pulse {
+ 0%,100% {transform:perspective(550px) scale(.98) rotateY(-6deg)}
+ 45% {transform:perspective(550px) translateY(-4px) scale(1.055) rotateY(8deg)}
+}
+@keyframes prop-glide {
+ 0%,100% {transform:perspective(550px) translate(-3px,2px) rotateZ(-3deg)}
+ 55% {transform:perspective(550px) translate(6px,-5px) rotateX(10deg) rotateZ(-8deg)}
+}
+@keyframes scene-shimmer {0%,65%,100% {opacity:.12;transform:scale(.55)} 30% {opacity:.9;transform:scale(1.12)}}

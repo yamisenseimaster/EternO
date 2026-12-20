@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {ArrowLeft, ChevronLeft, ChevronRight, Volume2, VolumeX} from 'lucide-react'
-import {motion, useReducedMotion, useScroll, useTransform} from 'framer-motion'
+import {motion, useReducedMotion, useScroll, useSpring, useTransform} from 'framer-motion'
 import springSnow from '../assets/spring-snow.mp3'
 import {chapters} from './chapters'
 import './story.css'
@@ -43,6 +43,48 @@ const layouts = {
   ]
 }
 
+// Coordinates follow the same landscape / portrait anchors as the main props.
+const ornaments = {
+  amor: [
+    ['nube-corazon-algodon',14,12,7,30,12], ['obj-17',84,38,5,90,37],
+    ['obj-26',12,60,6,10,64]
+  ],
+  dedicacion: [
+    ['nube-mediana-horizontal',12,17,10,31,13], ['obj-18',80,16,6,84,22],
+    ['obj-19',40,9,4,53,10]
+  ],
+  tiempo: [
+    ['nube-ancha-suave',76,16,10,65,10], ['obj-14',12,19,6,28,15],
+    ['obj-13',13,60,5,10,65]
+  ],
+  siempre: [
+    ['nube-mini-corazon-brillo',34,11,6,35,13], ['obj-45',83,58,7,88,62],
+    ['obj-23',10,30,4,7,28]
+  ],
+  juntos: [
+    ['nube-pequena-esponjosa',86,14,9,84,16], ['obj-52',82,51,6,89,55],
+    ['obj-51',19,34,5,19,34]
+  ]
+}
+
+const ornamentMotion = [
+  {x:[-6,6,-6],y:[0,-3,0]},
+  {y:[0,-6,0],rotate:[-5,4,-5]},
+  {scale:[1,1.045,1],rotate:[3,-3,3]}
+]
+
+function Ornaments({chapter,active}) {
+  const reduced=useReducedMotion()
+  return ornaments[chapter.id].map(([name,x,y,w,mx,my],i)=>
+    <div key={name} className="scene-ornament" style={{
+      '--x':x+'%','--y':y+'%','--w':w+'%','--mx':mx+'%','--my':my+'%'
+    }}>
+      <motion.img src={art(name)} alt="" initial={false}
+        animate={active&&!reduced?ornamentMotion[i]:{x:0,y:0,rotate:0,scale:1}}
+        transition={active&&!reduced?{duration:[10,6,8][i],repeat:Infinity,ease:'easeInOut'}:{duration:0}}/>
+    </div>)
+}
+
 function StoryMusic() {
   const audio=useRef(null)
   const [playing,setPlaying]=useState(false)
@@ -70,7 +112,7 @@ function StoryMusic() {
   </>
 }
 
-function SceneArt({chapter,index}) {
+function SceneArt({chapter,index,active}) {
   function layer(name, mobile, className) {
     return <picture className={className}>
       <source media="(orientation: portrait)" srcSet={art(chapter.id+'-'+mobile)}/>
@@ -80,6 +122,10 @@ function SceneArt({chapter,index}) {
   return <div className="scene-art" aria-hidden="true">
     {layer('fondo','movil','scene-wall')}
     <div className="scene-glow"/>
+    <Ornaments chapter={chapter} active={active}/>
+    <div className="scene-glints">{[0,1,2,3,4].map(i=>
+      <i key={i} style={{left:([12,32,67,84,93][i]+index%3)+'%',top:[34,15,22,57,39][i]+'%',
+        animationDelay:(-i*1.37)+'s'}}/>)}</div>
     <img className="scene-girl" src={art(chapter.id+'-chica')} alt="" loading={index?'lazy':'eager'}/>
     <picture className="scene-clouds">
       <img src={art(chapter.id+'-nubes')} alt="" decoding="async" loading={index?'lazy':'eager'}/>
@@ -87,13 +133,20 @@ function SceneArt({chapter,index}) {
     {layouts[chapter.id].map(([id,x,y,w,mx,my],i)=>
       <div key={i} className={'scene-prop prop-'+id} style={{
         '--x':x+'%', '--y':y+'%', '--w':w+'%', '--mx':mx+'%', '--my':my+'%',
-        '--angle':(id===3?-8:id===7?-5:0)+'deg', '--delay':(-i*.79)+'s'
+        '--period':(4.8+i%4*.8)+'s', '--angle':(id===3?-8:id===7?-5:0)+'deg', '--delay':(-i*.79)+'s'
       }}><img src={art('obj-'+id)} alt="" loading={index?'lazy':'eager'}/></div>)}
   </div>
 }
 
 function Scene({chapter,index,progress,active,message,onEdit}) {
   const reduced=useReducedMotion()
+  const cameraX=useSpring(0,{stiffness:95,damping:20})
+  const cameraY=useSpring(0,{stiffness:95,damping:20})
+  const dx=useTransform(cameraX,value=>value+'px')
+  const dy=useTransform(cameraY,value=>value+'px')
+  useEffect(()=>{
+    if(!active || reduced){cameraX.set(0);cameraY.set(0)}
+  },[active,reduced,cameraX,cameraY])
   const phase=useTransform(progress,value=>value-index)
   const opacity=useTransform(phase,[-1,-.88,0],[0,0,1])
   const visibility=useTransform(phase,value=>value>-1 && value<1?'visible':'hidden')
@@ -104,22 +157,22 @@ function Scene({chapter,index,progress,active,message,onEdit}) {
   const cloudShift=useTransform(phase,[-1,0,1],['12px','0px','-9px'])
   const copyOpacity=useTransform(phase,[-1,-.48,-.12,0,.22,.52],[0,0,1,1,1,0])
   const moving=reduced?{visibility:active?'visible':'hidden'}:{
-    opacity,visibility,'--girl-shift':girlShift,'--girl-zoom':girlZoom,
+    opacity,visibility,'--dx':dx,'--dy':dy,'--girl-shift':girlShift,'--girl-zoom':girlZoom,
     '--wall-shift':wallShift,'--prop-shift':propShift,'--cloud-shift':cloudShift
   }
   function move(event){
     if(event.pointerType!=='mouse' || reduced)return
     const scene=event.currentTarget
-    scene.style.setProperty('--dx',(event.clientX/scene.clientWidth-.5)*12+'px')
-    scene.style.setProperty('--dy',(event.clientY/scene.clientHeight-.5)*9+'px')
+    cameraX.set((event.clientX/scene.clientWidth-.5)*20)
+    cameraY.set((event.clientY/scene.clientHeight-.5)*14)
   }
   return <motion.article className={'romance-scene '+chapter.id} style={{background:chapter.dark,...moving}}
     aria-hidden={!active} data-active={active}
-    onPointerMove={move} onPointerLeave={event=>{
-      event.currentTarget.style.removeProperty('--dx')
-      event.currentTarget.style.removeProperty('--dy')
+    onPointerMove={move} onPointerLeave={()=>{
+      cameraX.set(0)
+      cameraY.set(0)
     }}>
-    <SceneArt chapter={chapter} index={index}/>
+    <SceneArt chapter={chapter} index={index} active={active}/>
     <motion.div className="scene-copy" style={reduced?undefined:{opacity:copyOpacity}}>
       <h1>{chapter.label}</h1><p>{message||chapter.message}</p>
       <button className="scene-create" tabIndex={active?0:-1} onClick={onEdit}>
