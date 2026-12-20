@@ -70,17 +70,14 @@ function StoryMusic() {
   </>
 }
 
-function SceneArt({chapter,index,progress}) {
-  const reduced=useReducedMotion()
-  const distance=useTransform(progress,value=>Math.abs(value*(chapters.length-1)-index))
-  const opacity=useTransform(distance,[0,1],[1,.35])
+function SceneArt({chapter,index}) {
   function layer(name, mobile, className) {
     return <picture className={className}>
       <source media="(orientation: portrait)" srcSet={art(chapter.id+'-'+mobile)}/>
       <img src={art(chapter.id+'-'+name)} alt="" decoding="async" loading={index?'lazy':'eager'}/>
     </picture>
   }
-  return <motion.div className="scene-art" aria-hidden="true" style={{opacity:reduced?1:opacity}}>
+  return <div className="scene-art" aria-hidden="true">
     {layer('fondo','movil','scene-wall')}
     <div className="scene-glow"/>
     <img className="scene-girl" src={art(chapter.id+'-chica')} alt="" loading={index?'lazy':'eager'}/>
@@ -92,20 +89,60 @@ function SceneArt({chapter,index,progress}) {
         '--x':x+'%', '--y':y+'%', '--w':w+'%', '--mx':mx+'%', '--my':my+'%',
         '--angle':(id===3?-8:id===7?-5:0)+'deg', '--delay':(-i*.79)+'s'
       }}><img src={art('obj-'+id)} alt="" loading={index?'lazy':'eager'}/></div>)}
-  </motion.div>
+  </div>
+}
+
+function Scene({chapter,index,progress,active,message,onEdit}) {
+  const reduced=useReducedMotion()
+  const phase=useTransform(progress,value=>value-index)
+  const opacity=useTransform(phase,[-1,-.88,0],[0,0,1])
+  const visibility=useTransform(phase,value=>value>-1 && value<1?'visible':'hidden')
+  const girlShift=useTransform(phase,[-1,0,1],['9%','0%','-11%'])
+  const girlZoom=useTransform(phase,[-1,0,1],[.93,1,1.1])
+  const wallShift=useTransform(phase,[-1,0,1],['3%','0%','-2%'])
+  const propShift=useTransform(phase,[-1,0,1],['24px','0px','-24px'])
+  const cloudShift=useTransform(phase,[-1,0,1],['12px','0px','-9px'])
+  const copyOpacity=useTransform(phase,[-1,-.48,-.12,0,.22,.52],[0,0,1,1,1,0])
+  const moving=reduced?{visibility:active?'visible':'hidden'}:{
+    opacity,visibility,'--girl-shift':girlShift,'--girl-zoom':girlZoom,
+    '--wall-shift':wallShift,'--prop-shift':propShift,'--cloud-shift':cloudShift
+  }
+  function move(event){
+    if(event.pointerType!=='mouse' || reduced)return
+    const scene=event.currentTarget
+    scene.style.setProperty('--dx',(event.clientX/scene.clientWidth-.5)*12+'px')
+    scene.style.setProperty('--dy',(event.clientY/scene.clientHeight-.5)*9+'px')
+  }
+  return <motion.article className={'romance-scene '+chapter.id} style={{background:chapter.dark,...moving}}
+    aria-hidden={!active} data-active={active}
+    onPointerMove={move} onPointerLeave={event=>{
+      event.currentTarget.style.removeProperty('--dx')
+      event.currentTarget.style.removeProperty('--dy')
+    }}>
+    <SceneArt chapter={chapter} index={index}/>
+    <motion.div className="scene-copy" style={reduced?undefined:{opacity:copyOpacity}}>
+      <h1>{chapter.label}</h1><p>{message||chapter.message}</p>
+      <button className="scene-create" tabIndex={active?0:-1} onClick={onEdit}>
+        {message?'Editar dedicatoria':'Crear • Start'}
+      </button>
+    </motion.div>
+  </motion.article>
 }
 
 export default function DedicationStory(){
   const scroll=useRef(null), dialog=useRef(null)
   const {scrollYProgress}=useScroll({container:scroll})
+  const progress=useTransform(scrollYProgress,value=>value*(chapters.length-1))
   const [page,setPage]=useState(0), [draft,setDraft]=useState('')
   const [messages,setMessages]=useState(()=>{
     try {return JSON.parse(localStorage.getItem('floralia-dedicatorias')) || {}} catch {return {}}
   })
   const chapter=chapters[page]
   function go(index){
-    const target=scroll.current.children[Math.max(0, Math.min(index,chapters.length-1))]
-    target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    const scroller=scroll.current
+    const target=Math.max(0,Math.min(index,chapters.length-1))
+    scroller.scrollTo({top:target*scroller.clientHeight,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   }
   useEffect(()=>{
     const before=document.title
@@ -113,12 +150,6 @@ export default function DedicationStory(){
     scroll.current.focus({preventScroll:true})
     return ()=>{document.title=before}
   },[])
-  function move(event){
-    if(event.pointerType!=='mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    const stage=event.currentTarget
-    stage.style.setProperty('--dx',(event.clientX/stage.clientWidth-.5)*12+'px')
-    stage.style.setProperty('--dy',(event.clientY/stage.clientHeight-.5)*9+'px')
-  }
   function key(event){
     const offset={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1,PageDown:1,PageUp:-1}[event.key]
     if(offset){event.preventDefault();go(page+offset)}
@@ -134,16 +165,14 @@ export default function DedicationStory(){
   return <>
     <main ref={scroll} className="story-scroll" tabIndex={-1} aria-label="Dedicatorias para Natalia"
       onKeyDown={key} onScroll={e=>setPage(Math.min(chapters.length-1,Math.max(0,Math.round(e.currentTarget.scrollTop/e.currentTarget.clientHeight))))}>
-      {chapters.map((item,i)=><article key={item.id} className={'romance-scene '+item.id} style={{background:item.dark}}
-        onPointerMove={move} onPointerLeave={e=>{e.currentTarget.style.removeProperty('--dx');e.currentTarget.style.removeProperty('--dy')}}>
-        <SceneArt chapter={item} index={i} progress={scrollYProgress}/>
-        <div className="scene-copy">
-          <h1>{item.label}</h1><p>{messages[item.id]||item.message}</p>
-          <button className="scene-create" onClick={()=>{setPage(i);setDraft(messages[item.id]||'');dialog.current.showModal()}}>
-            {messages[item.id]?'Editar dedicatoria':'Crear • Start'}
-          </button>
-        </div>
-      </article>)}
+      <div className="story-stage">
+        {chapters.map((item,i)=><Scene key={item.id} chapter={item} index={i} progress={progress}
+          active={i===page} message={messages[item.id]}
+          onEdit={()=>{setDraft(messages[item.id]||'');dialog.current.showModal()}}/>)}
+      </div>
+      <div className="story-track" aria-hidden="true">
+        {chapters.map(item=><div key={item.id}/>)}
+      </div>
     </main>
     <StoryMusic/>
     <a className="story-return" href="#" aria-label="Volver a la bienvenida"><ArrowLeft size={18}/></a>

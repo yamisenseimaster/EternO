@@ -1,6 +1,10 @@
 .story-scroll {overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; overscroll-behavior:contain; font-family:'DM Sans Variable',sans-serif}
 .story-scroll::-webkit-scrollbar {display:none}
-.romance-scene {position:relative;height:100%;overflow:hidden;isolation:isolate;scroll-snap-align:start;color:#4e2333}
+.story-stage {position:sticky;top:0;height:100%;overflow:hidden;isolation:isolate}
+.story-track {margin-top:-100dvh;pointer-events:none}
+.story-track > div {height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
+.romance-scene {position:absolute;inset:0;overflow:hidden;isolation:isolate;color:#4e2333;pointer-events:none}
+.romance-scene[data-active="true"] {pointer-events:auto}
 .scene-art,.scene-art picture,.scene-glow {position:absolute;inset:0;pointer-events:none}
 .scene-art picture img {width:100%;height:100%;object-fit:fill}
 .scene-wall img {transform:scaleY(1.14);transform-origin:center bottom}
@@ -33,6 +37,11 @@
 .story-editor h2 {font-size:22px;font-weight:700;margin-bottom:16px}
 .story-editor textarea {display:block;width:100%;min-height:105px;margin:6px 0 16px;padding:10px;border:1px solid #b89aa3;border-radius:8px}
 .story-editor form>div {display:flex;justify-content:flex-end;gap:12px}
+.scene-wall {translate:0 var(--wall-shift,0px)}
+.scene-girl {translate:0 var(--girl-shift,0px);scale:var(--girl-zoom,1);transform-origin:center bottom}
+.scene-clouds {translate:0 var(--cloud-shift,0px)}
+.scene-prop {translate:0 var(--prop-shift,0px)}
+.romance-scene[data-active="false"] .scene-prop img {animation-play-state:paused}
 @media(orientation:portrait) {
  .scene-girl {width:79%;height:67%;bottom:8%}
  .scene-art .scene-clouds {top:0;bottom:-1%}
