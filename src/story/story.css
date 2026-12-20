@@ -7,9 +7,10 @@
 .scene-glow {background:radial-gradient(ellipse 24% 54% at 50% 54%,#fff2da44,transparent)}
 .scene-girl {position:absolute;z-index:2;left:50%;bottom:-4%;height:104%;width:55%;object-fit:contain;object-position:center bottom;transform:translate(calc(-50% + var(--dx,0px)*.22),calc(var(--dy,0px)*.22));filter:drop-shadow(5px 9px 8px #44202c33)}
 .scene-art .scene-clouds {z-index:3;top:4%;bottom:-4%;left:-1%;right:-1%;transform:translateX(var(--dx,0px));filter:drop-shadow(0 -2px 3px #6437421c)}
+.scene-art .scene-clouds img {object-fit:cover;object-position:center bottom}
 .scene-prop {position:absolute;z-index:2;left:var(--x);top:var(--y);width:var(--w);height:32%;display:grid;place-items:center;transform:translate(calc(-50% + var(--dx,0px)*.7),calc(-50% + var(--dy,0px)*.7))}
 .scene-prop img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(4px 8px 5px #5a2a3938);animation:scene-float 6s ease-in-out var(--delay) infinite}
-.scene-prop.gift {z-index:4;transform:translate(calc(-50% + var(--dx,0px)*1.4),calc(-50% + var(--dy,0px)*1.4))}
+.scene-prop.prop-2 {z-index:4;transform:translate(calc(-50% + var(--dx,0px)*1.4),calc(-50% + var(--dy,0px)*1.4))}
 @keyframes scene-float {0%,100%{transform:rotate(var(--angle))}50%{transform:translateY(-5px) rotate(calc(var(--angle) + 2deg))}}
 .scene-copy {position:absolute;z-index:5;left:3.8%;bottom:7%;width:29%;overflow-wrap:anywhere}
 .scene-copy h1 {font-size:clamp(18px,1.85vw,36px);line-height:1.12;font-weight:750;letter-spacing:-.035em;text-wrap:balance}
@@ -32,7 +33,7 @@
 .story-editor textarea {display:block;width:100%;min-height:105px;margin:6px 0 16px;padding:10px;border:1px solid #b89aa3;border-radius:8px}
 .story-editor form>div {display:flex;justify-content:flex-end;gap:12px}
 @media(orientation:portrait) {
- .scene-girl {width:86%;height:66%;bottom:22%}
+ .scene-girl {width:86%;height:73%;bottom:8%}
  .scene-art .scene-clouds {top:0;bottom:-1%}
  .scene-prop {left:var(--mx);top:var(--my);width:calc(var(--w)*1.4);height:16%}
  .scene-copy {left:6%;width:88%;bottom:max(59px,calc(env(safe-area-inset-bottom) + 48px));text-align:center}
@@ -47,16 +48,29 @@
  .scene-copy h1 {font-size:16px}
 }
 @media(prefers-reduced-motion:reduce) {.scene-prop img {animation:none;transform:rotate(var(--angle))}}
-@supports (animation-timeline:view()) {
- @media(prefers-reduced-motion:no-preference) {
-  .romance-scene {view-timeline-name:--chapter;view-timeline-axis:block}
-  .scene-clouds,.scene-girl,.scene-prop,.scene-copy {
-   animation:scene-arrive linear both;animation-timeline:--chapter;animation-range:entry 0% entry 92%;
-  }
-  .scene-girl {animation-range:entry 10% entry 85%}
-  .scene-prop {animation-range:entry 18% entry 90%}
-  .scene-copy {animation-range:entry 35% entry 98%}
- }
-}
-@keyframes scene-arrive {from {opacity:0;translate:0 14px}to {opacity:1;translate:0 0}}
+.story-sound {position:fixed;z-index:6;right:18px;top:max(14px,env(safe-area-inset-top));width:38px;height:38px;min-width:38px;border:0;border-radius:50%;background:#fff5ebdf;color:#572e3d;box-shadow:0 2px 8px #521a2b22}
+.story-sound:hover {background:#fff5eb}
+.story-sound:focus-visible {outline:3px solid #703154;outline-offset:2px}
 
+@media (orientation:landscape) {
+ .scene-art .scene-clouds {z-index:1;top:var(--cloud-inset,8%);bottom:0;overflow:hidden}
+ .scene-art .scene-clouds img {object-position:center 78%}
+ .dedicacion {--cloud-inset:52%}
+ .tiempo {--cloud-inset:28%}
+ .siempre {--cloud-inset:29%}
+ .juntos {--cloud-inset:44%}
+ .scene-girl {z-index:3}
+ .juntos .scene-girl {width:65%;height:96%}
+ .scene-prop.prop-2 {z-index:4}
+ .scene-prop {height:35%}
+ .dedicacion .scene-copy {width:22%;bottom:9%;left:4.4%}
+ .tiempo .scene-copy {bottom:6%;left:4.2%;color:white;text-shadow:0 1px 4px #744916}
+ .siempre .scene-copy {bottom:6%;left:3.6%}
+ .juntos .scene-copy {bottom:9%;left:5.4%}
+}
+@media (orientation:portrait) {
+ .juntos .scene-girl {width:114%;max-width:none;bottom:14%}
+ .scene-prop.prop-6 {width:calc(var(--w)*1.1)}
+}
+.tiempo .prop-6:nth-last-child(2),.tiempo .prop-6:nth-child(6) {filter:hue-rotate(56deg) saturate(.8) brightness(1.35)}
+.siempre .prop-6 {filter:hue-rotate(275deg) saturate(.7)}

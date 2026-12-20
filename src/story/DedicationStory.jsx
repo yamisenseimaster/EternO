@@ -1,49 +1,103 @@
 import React, {useEffect, useRef, useState} from 'react'
-import {ArrowLeft, ChevronLeft, ChevronRight} from 'lucide-react'
+import {ArrowLeft, ChevronLeft, ChevronRight, Volume2, VolumeX} from 'lucide-react'
+import {motion, useReducedMotion, useScroll, useTransform} from 'framer-motion'
+import springSnow from '../assets/spring-snow.mp3'
 import {chapters} from './chapters'
 import './story.css'
 
 const images = import.meta.glob('../assets/escenas/*.webp', {eager:true, import:'default'})
 const art = name => images[`../assets/escenas/${name}.webp`]
 
-// Positions are percentages of the stage. The last pair places each prop on portrait screens.
-const balloon = [3,26,21,12,-10,12,24]
-const letter = [4,22,56,12,-14,10,48]
-const roses = [10,75,43,12,10,91,47]
-const plane = [7,9,42,8,-8,7,36]
-const bubble = [5,67,13,7,12,82,22]
-const heart = [50,90,19,6,10,94,32]
-const gift = [2,86,73,17,8,87,72]
-const props = [
-  [balloon,letter,plane,bubble,roses,heart,gift],
-  [balloon,letter,[5,32,47,6,-9,19,59],roses,heart,[8,87,54,8,12,93,59],[7,15,67,8,-7,9,66],gift],
-  [balloon,letter,[6,9,32,6,-12,6,35],bubble,roses,[3,88,40,12,13,95,56],gift],
-  [[9,19,22,7,-12,10,24],letter,[45,28,29,11,-15,15,37],bubble,roses,[9,88,33,8,15,92,35],gift],
-  [balloon,letter,[55,19,40,7,-8,9,35],bubble,heart,[7,92,42,7,-14,94,40],[10,72,68,11,13,88,60],gift],
-]
 
-function SceneArt({chapter, index}) {
+// Each prop has its own anchor and width in the landscape and portrait compositions.
+const layouts = {
+  amor: [
+    [3,28,21,10,15,22], [7,9,41,8,7,39], [4,24,56,12,12,52],
+    [5,66,12,7,79,16], [10,74,42,12,88,45], [2,87,69,18,88,72],
+    [6,6,25,5,6,28], [6,90,18,6,93,27], [6,95,43,4,96,55],
+    [6,80,59,3,81,62]
+  ],
+  dedicacion: [
+    [3,31,19,11,18,21], [4,25,51,12,12,49], [5,30,69,6,19,63],
+    [7,26,88,9,8,72], [10,75,43,14,86,44], [8,93,57,7,94,58],
+    [7,95,38,6,93,34], [2,80,77,23,88,73], [6,5,35,5,5,33],
+    [6,13,56,4,6,57], [6,64,9,7,73,13], [6,86,60,4,83,65]
+  ],
+  tiempo: [
+    [3,24,21,10,13,22], [6,9,46,7,6,37], [4,25,57,12,12,52],
+    [5,64,14,8,78,17], [10,74,65,13,88,59], [2,90,80,17,88,74],
+    [6,90,32,8,90,36], [6,85,39,8,84,42], [6,93,40,7,95,44]
+  ],
+  siempre: [
+    [3,22,23,12,14,22], [4,22,60,14,13,54], [5,34,55,5,20,61],
+    [8,5,46,5,5,45], [9,17,53,4,9,48], [9,24,50,4,18,48],
+    [5,68,14,7,78,16], [10,76,40,15,87,43], [9,85,13,6,91,23],
+    [2,84,75,20,88,72], [6,10,12,5,8,13], [6,15,41,5,8,36],
+    [6,94,32,5,95,33], [6,86,45,5,94,54]
+  ],
+  juntos: [
+    [3,10,22,11,10,20], [5,38,22,6,28,24], [5,66,31,7,74,28],
+    [4,24,56,12,11,49], [7,95,33,5,94,33], [7,32,85,7,12,67],
+    [10,70,82,11,80,65], [2,87,74,19,90,74], [6,71,12,6,73,13],
+    [6,94,47,5,94,47], [6,12,60,5,7,61], [6,18,45,3,6,41]
+  ]
+}
+
+function StoryMusic() {
+  const audio=useRef(null)
+  const [playing,setPlaying]=useState(false)
+  useEffect(()=>{
+    const player=audio.current
+    player.volume=.22
+    if(sessionStorage.getItem('story-music')!=='off') player.play().catch(()=>{})
+    return ()=>player.pause()
+  },[])
+  function toggle(){
+    const player=audio.current
+    if(player.paused) {
+      player.play().then(()=>sessionStorage.setItem('story-music','on')).catch(()=>{})
+    } else {
+      player.pause()
+      sessionStorage.setItem('story-music','off')
+    }
+  }
+  const label=playing?'Pausar música de fondo':'Reproducir música de fondo'
+  return <>
+    <audio ref={audio} src={springSnow} loop preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/>
+    <button className="story-sound" aria-label={label} title={label} onClick={toggle}>
+      {playing?<Volume2 size={17}/>:<VolumeX size={17}/>}
+    </button>
+  </>
+}
+
+function SceneArt({chapter,index,progress}) {
+  const reduced=useReducedMotion()
+  const distance=useTransform(progress,value=>Math.abs(value*(chapters.length-1)-index))
+  const opacity=useTransform(distance,[0,1],[1,.35])
   function layer(name, mobile, className) {
     return <picture className={className}>
       <source media="(orientation: portrait)" srcSet={art(chapter.id+'-'+mobile)}/>
       <img src={art(chapter.id+'-'+name)} alt="" decoding="async" loading={index?'lazy':'eager'}/>
     </picture>
   }
-  return <div className="scene-art" aria-hidden="true">
+  return <motion.div className="scene-art" aria-hidden="true" style={{opacity:reduced?1:opacity}}>
     {layer('fondo','movil','scene-wall')}
     <div className="scene-glow"/>
     <img className="scene-girl" src={art(chapter.id+'-chica')} alt="" loading={index?'lazy':'eager'}/>
-    {layer('nubes','nubes-movil','scene-clouds')}
-    {props[index].map(([id,x,y,w,angle,mx,my],i)=>
-      <div key={i} className={'scene-prop'+(id===2?' gift':'')} style={{
+    <picture className="scene-clouds">
+      <img src={art(chapter.id+'-nubes')} alt="" decoding="async" loading={index?'lazy':'eager'}/>
+    </picture>
+    {layouts[chapter.id].map(([id,x,y,w,mx,my],i)=>
+      <div key={i} className={'scene-prop prop-'+id} style={{
         '--x':x+'%', '--y':y+'%', '--w':w+'%', '--mx':mx+'%', '--my':my+'%',
-        '--angle':angle+'deg','--delay':(-i*0.81)+'s'
+        '--angle':(id===3?-8:id===7?-5:0)+'deg', '--delay':(-i*.79)+'s'
       }}><img src={art('obj-'+id)} alt="" loading={index?'lazy':'eager'}/></div>)}
-  </div>
+  </motion.div>
 }
 
 export default function DedicationStory(){
   const scroll=useRef(null), dialog=useRef(null)
+  const {scrollYProgress}=useScroll({container:scroll})
   const [page,setPage]=useState(0), [draft,setDraft]=useState('')
   const [messages,setMessages]=useState(()=>{
     try {return JSON.parse(localStorage.getItem('floralia-dedicatorias')) || {}} catch {return {}}
@@ -82,7 +136,7 @@ export default function DedicationStory(){
       onKeyDown={key} onScroll={e=>setPage(Math.min(chapters.length-1,Math.max(0,Math.round(e.currentTarget.scrollTop/e.currentTarget.clientHeight))))}>
       {chapters.map((item,i)=><article key={item.id} className={'romance-scene '+item.id} style={{background:item.dark}}
         onPointerMove={move} onPointerLeave={e=>{e.currentTarget.style.removeProperty('--dx');e.currentTarget.style.removeProperty('--dy')}}>
-        <SceneArt chapter={item} index={i}/>
+        <SceneArt chapter={item} index={i} progress={scrollYProgress}/>
         <div className="scene-copy">
           <h1>{item.label}</h1><p>{messages[item.id]||item.message}</p>
           <button className="scene-create" onClick={()=>{setPage(i);setDraft(messages[item.id]||'');dialog.current.showModal()}}>
@@ -91,6 +145,7 @@ export default function DedicationStory(){
         </div>
       </article>)}
     </main>
+    <StoryMusic/>
     <a className="story-return" href="#" aria-label="Volver a la bienvenida"><ArrowLeft size={18}/></a>
     <div className="story-controls" aria-label="Elegir dedicatoria" role="group">
       <button disabled={page===0} aria-label="Dedicatoria anterior" onClick={()=>go(page-1)}><ChevronLeft/></button>
