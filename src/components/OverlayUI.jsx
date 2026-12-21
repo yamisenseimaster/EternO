@@ -2,9 +2,7 @@ import {Check,ChevronUp,Flower2,Shuffle} from 'lucide-react'
 import React,{useEffect,useRef,useState} from 'react'
 import {AnimatePresence,motion,useReducedMotion} from 'framer-motion'
 import MusicPlayer from './MusicPlayer'
-import SpringLyrics from './SpringLyrics'
-import PoetaLyrics from './PoetaLyrics'
-import ClipLyrics from './ClipLyrics'
+import SongLyrics from './SongLyrics'
 
 const phrases = [
   'En un jardín lleno de millones de flores iguales, vos sos esa única luz blanca que ilumina toda mi oscuridad.',
@@ -86,18 +84,17 @@ function FlowerPicker({type,setType}){
 export default function OverlayUI({type,setType,studio,setStudio,message,setMessage,restart,overview}){
   const [songCaption,setSongCaption]=useState(null)
   const [index,setIndex]=useState(0)
-  const [inGarden,setInGarden]=useState(false)
   const quiet=songCaption===null
   const reduce=useReducedMotion()
   const dedication=index===0 && message.trim() ? message : phrases[index]
   useEffect(()=>{
-    if(!quiet || !inGarden) return
+    if(!quiet) return
     const timer=setInterval(()=>setIndex(i=>(i+1)%phrases.length),7000)
     return ()=>clearInterval(timer)
-  },[quiet,inGarden])
+  },[quiet])
   return <div className="overlay">
     <div className="garden-controls">
-    <MusicPlayer onCaption={setSongCaption} onEnter={()=>{setInGarden(true);restart()}}>
+    <MusicPlayer onCaption={setSongCaption}>
       <details className="garden-settings">
         <summary>Opciones del jardín</summary>
         <label>Tu dedicatoria<input maxLength={80} placeholder={phrases[0]} value={message}
@@ -106,16 +103,14 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
           <button onClick={restart}>Repetir crecimiento</button></div>
       </details>
     </MusicPlayer>
-    {inGarden && <FlowerPicker type={type} setType={setType}/>}
+    <FlowerPicker type={type} setType={setType}/>
     </div>
     <div className={'caption '+(studio?'studio ':'')+(type==='tulip'?'':'wide')+(overview?' overview':'')}>
       {quiet && <AnimatePresence mode="wait" initial={false}>
         <motion.h1 key={index} initial={{opacity:0,y:reduce?0:5}} animate={{opacity:1,y:0}}
           exit={{opacity:0,y:reduce?0:-3}} transition={{duration:reduce?0:.55}}>{dedication}</motion.h1>
       </AnimatePresence>}
-      {songCaption?.track==='spring-snow' && <SpringLyrics time={songCaption.time}/>}
-      {songCaption?.track==='tu-poeta' && <PoetaLyrics time={songCaption.time}/>}
-      {songCaption && <ClipLyrics {...songCaption}/>}
+      {songCaption && <SongLyrics {...songCaption}/>}
     </div>
   </div>
 }

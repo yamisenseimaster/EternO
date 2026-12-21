@@ -1,38 +1,20 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Disc3,Flower2,Heart,Pause,Play,Plus,X} from 'lucide-react'
+import {Disc3,Heart,Pause,Play,Plus,X} from 'lucide-react'
 import {motion,useReducedMotion} from 'framer-motion'
-import springAudio from '../assets/spring-snow.mp3'
-import poetaAudio from '../assets/tu-poeta.mp3'
-import sabesAudio from '../assets/sabes.mp3'
-import irisAudio from '../assets/iris.mp3'
-import esPorTiAudio from '../assets/es-por-ti.mp3'
-import teQuieroTantoAudio from '../assets/te-quiero-tanto.mp3'
+import {library,spring} from './musicLibrary'
 import './music-player.css'
 
-const spring={title:'Spring Snow',artist:'10CM',src:springAudio,lyrics:'spring-snow'}
-const poeta={title:'Tu Poeta',artist:'Alex Campos',src:poetaAudio,lyrics:'tu-poeta'}
-const library=[
-  spring,
-  poeta,
-  {title:'Sabes',artist:'Reik',src:sabesAudio,lyrics:'sabes'},
-  {title:'Iris',artist:'Goo Goo Dolls',src:irisAudio,lyrics:'iris'},
-  {title:'Es por ti',artist:'Juanes',src:esPorTiAudio,lyrics:'es-por-ti'},
-  {title:'Te quiero tanto, tanto',artist:'Onda Vaselina (OV7)',src:teQuieroTantoAudio,lyrics:'te-quiero-tanto'}
-]
 const clock=value=>Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0')
-export default function MusicPlayer({onCaption,onEnter,children}){
-  const dedication=useRef(null)
+export default function MusicPlayer({onCaption,children}){
   const audio=useRef(null),dialog=useRef(null),upload=useRef(null),urls=useRef([])
   const [tracks,setTracks]=useState(library)
   const [track,setTrack]=useState(spring)
-  const [entered,setEntered]=useState(false)
   const [playing,setPlaying]=useState(false)
   const [time,setTime]=useState(0),[duration,setDuration]=useState(0)
   const [error,setError]=useState('')
   const reduce=useReducedMotion()
   const request=useRef(0)
   useEffect(()=>{
-    dedication.current.showModal()
     return ()=>urls.current.forEach(url=>URL.revokeObjectURL(url))
   },[])
   function sync(){
@@ -69,31 +51,16 @@ export default function MusicPlayer({onCaption,onEnter,children}){
     event.target.value=''
   }
   return <>
-    <dialog className="dedication" ref={dedication} aria-labelledby="dedication-title"
-      aria-describedby="dedication-message" onClose={()=>dialog.current.showModal()}>
-      <div className="dedication-seal" aria-hidden="true">
-        <Heart size={14}/>
-        <span>NA</span>
-        <Flower2 size={16}/>
-      </div>
-      <h1 id="dedication-title">Para Natalia Almazan</h1>
-      <p id="dedication-message">Sos el amor de mi vida. Hice este jardín para vos, para regalarte un pedacito de lo que siento cada vez que te miro.</p>
-      <p className="dedication-signature">Con todo mi amor.</p>
-      <div className="dedication-actions">
-        <button onClick={()=>dedication.current.close()}>Abrir el jardín</button>
-        <a className="story-invitation" href="#dedicatorias">Recorrer tus dedicatorias</a>
-      </div>
-    </dialog>
     <audio ref={audio} src={spring.src} preload="metadata" onLoadedMetadata={e=>setDuration(e.currentTarget.duration||0)}
       onTimeUpdate={sync} onSeeked={sync} onPlay={()=>{setPlaying(true);sync()}}
       onPause={()=>{setPlaying(false);onCaption(null)}} onEnded={()=>{setPlaying(false);onCaption(null)}}/>
-    {entered && <motion.button className="music-launch" aria-label="Abrir reproductor"
+    <motion.button className="music-launch" aria-label="Abrir reproductor"
       whileTap={reduce?undefined:{scale:.96}} onClick={()=>dialog.current.showModal()}>
       <motion.i className="mini-record" aria-hidden="true"
         initial={false} animate={{rotate:playing && !reduce?360:0}}
         transition={playing && !reduce?{duration:8,repeat:Infinity,ease:'linear'}:{duration:0}}/>
-      <span>{playing?track.title:'Música'}</span></motion.button>}
-    <dialog className="turntable" ref={dialog} aria-labelledby="player-title" onClose={()=>{if(!entered){setEntered(true);onEnter()}}}>
+      <span>{playing?track.title:'Música'}</span></motion.button>
+    <dialog className="turntable" ref={dialog} aria-labelledby="player-title">
       <div className="player-heading"><span><Disc3 aria-hidden="true"/> Cancionero</span>
         <button aria-label="Volver al campo" onClick={()=>dialog.current.close()}><X size={18}/></button>
       </div>
@@ -107,7 +74,7 @@ export default function MusicPlayer({onCaption,onEnter,children}){
         <input aria-label="Posición de reproducción" type="range" min="0" max={duration||1} step=".1" style={{'--progress':(duration?time/duration*100:0)+'%'}}
           value={Math.min(time,duration||1)} disabled={!duration} onChange={e=>{audio.current.currentTime=Number(e.target.value);sync()}}/>
         <div className="player-times"><span>{clock(time)}</span><span>{clock(duration)}</span></div>
-        <button className="transport" aria-label={playing?'Pausar':'Reproducir'} onClick={()=>playing?audio.current.pause():select(track,!entered)}>
+        <button className="transport" aria-label={playing?'Pausar':'Reproducir'} onClick={()=>playing?audio.current.pause():select(track,false)}>
           {playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pausar':'Reproducir'}</button>
       </div></div>
       <div className="love-divider" aria-hidden="true"><Heart size={12}/></div>
