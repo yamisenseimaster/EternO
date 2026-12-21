@@ -1,7 +1,6 @@
 import {useEffect, useRef} from 'react'
 
 const limit = (value, min, max) => Math.max(min, Math.min(max, value))
-let sensorPermission
 
 export default function useFloatingProps(active = true) {
   const root = useRef(null)
@@ -54,10 +53,6 @@ export default function useFloatingProps(active = true) {
     function down(e) {
       const b = bodies.get(e.target.closest('[data-float]'))
       if (!b || e.button !== 0 || b.pointer !== null) return
-      const sensor = window.DeviceMotionEvent
-      if (sensor?.requestPermission && !sensorPermission) {
-        sensorPermission = sensor.requestPermission().catch(()=>'denied')
-      }
       e.preventDefault()
       b.el.setPointerCapture(e.pointerId)
       Object.assign(b,{pointer:e.pointerId, px:e.clientX, py:e.clientY, time:e.timeStamp})
@@ -81,27 +76,11 @@ export default function useFloatingProps(active = true) {
       b.pointer=null
       delete b.el.dataset.held
     }
-    let previous
-    function shake(e) {
-      const raw=e.accelerationIncludingGravity
-      const a=e.acceleration
-      const dx=a?.x ?? (raw && previous ? raw.x-previous.x : 0)
-      const dy=a?.y ?? (raw && previous ? raw.y-previous.y : 0)
-      const dz=a?.z ?? (raw && previous ? raw.z-previous.z : 0)
-      previous=raw
-      if (reduced.matches || Math.hypot(dx,dy,dz)<2) return
-      for (const b of bodies.values()) if (b.pointer===null) {
-        b.vx=limit(b.vx+(dx+dz*.4)*5,-460,460)
-        b.vy=limit(b.vy-(dy+dz*.6)*5,-460,460)
-      }
-    }
     const events={pointerdown:down,pointermove:move,pointerup:release,pointercancel:release,lostpointercapture:release}
     for (const [event,handler] of Object.entries(events)) stage.addEventListener(event,handler)
-    window.addEventListener('devicemotion',shake)
     return ()=>{
       observer.disconnect()
       cancelAnimationFrame(frame)
-      window.removeEventListener('devicemotion',shake)
       for (const [event,handler] of Object.entries(events)) stage.removeEventListener(event,handler)
       for (const el of bodies.keys()) {el.style.removeProperty('translate'); delete el.dataset.held}
     }

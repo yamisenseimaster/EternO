@@ -1,4 +1,4 @@
-import {Check,ChevronUp,Flower2,Shuffle} from 'lucide-react'
+import {ArrowLeft,Check,ChevronUp,Flower2,Shuffle} from 'lucide-react'
 import React,{useEffect,useRef,useState} from 'react'
 import {AnimatePresence,motion,useReducedMotion} from 'framer-motion'
 import MusicPlayer from './MusicPlayer'
@@ -93,6 +93,7 @@ export default function OverlayUI({type,setType,studio,setStudio,message,setMess
     return ()=>clearInterval(timer)
   },[quiet])
   return <div className="overlay">
+    <a className="garden-return" href="#" aria-label="Volver a la bienvenida"><ArrowLeft size={19}/></a>
     <div className="garden-controls">
     <MusicPlayer onCaption={setSongCaption}>
       <details className="garden-settings">

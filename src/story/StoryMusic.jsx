@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
-import {Disc3, Music2, Pause, Play, Shuffle, SkipForward, X} from 'lucide-react'
+import {Music2} from 'lucide-react'
+import PlaylistPanel from '../components/PlaylistPanel'
 import {library} from '../components/musicLibrary'
 import SongLyrics from '../components/SongLyrics'
 
@@ -90,37 +91,8 @@ export default function StoryMusic({chapterId}) {
       onClick={() => dialog.current.showModal()}>
       <Music2 size={17} aria-hidden="true"/>
     </button>
-    <dialog ref={dialog} className="story-playlist" aria-labelledby="story-playlist-title"
-      onClick={event => {
-        if (event.target !== event.currentTarget) return
-        const r = event.currentTarget.getBoundingClientRect()
-        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.current.close()
-      }}>
-      <div className="story-playlist-heading">
-        <h2 id="story-playlist-title">Nuestra música</h2>
-        <button autoFocus aria-label="Cerrar lista" onClick={() => dialog.current.close()}><X size={20}/></button>
-      </div>
-      <div className="story-playlist-now">
-        <Disc3 size={32} aria-hidden="true"/>
-        <div aria-live="polite"><strong>{track?.title}</strong><span>{track?.artist}</span></div>
-        <button aria-label={playing ? 'Pausar' : 'Reproducir'} onClick={toggle}>
-          {playing ? <Pause size={17}/> : <Play size={17}/>}
-        </button>
-        <button aria-label="Siguiente canción" onClick={() => {
-          sessionStorage.setItem('story-music', 'on')
-          advance()
-        }}><SkipForward size={17}/></button>
-      </div>
-      <p className="story-playlist-mode"><Shuffle size={14} aria-hidden="true"/> Reproducción aleatoria</p>
-      <ul>
-        {library.map(item => <li key={item.src}>
-          <button aria-current={item === track ? 'true' : undefined} onClick={() => choose(item)}>
-            <span><strong>{item.title}</strong><span>{item.artist}</span></span>
-            {item === track ? <Disc3 size={18} aria-hidden="true"/> : <Play size={15} aria-hidden="true"/>}
-          </button>
-        </li>)}
-      </ul>
-      {error && <p role="status">{error}</p>}
-    </dialog>
+    <PlaylistPanel dialogRef={dialog} track={track} tracks={library} playing={playing}
+      onToggle={toggle} onSelect={choose} error={error}
+      onNext={() => {sessionStorage.setItem('story-music', 'on'); advance()}}/>
   </>
 }
